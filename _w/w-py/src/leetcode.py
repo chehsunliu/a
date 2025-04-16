@@ -1,16 +1,22 @@
 class Solution:
-    def combine(self, n: int, k: int) -> List[List[int]]:
-        out = []
+    def countGood(self, nums: List[int], k: int) -> int:
+        ans = 0
 
-        def f(m: int, tmp: list):
-            if len(tmp) == k:
-                out.append(tmp.copy())
-                return
+        for i in range(len(nums)):
+            counts = {}
 
-            for i in range(m, n + 1):
-                tmp.append(i)
-                f(i + 1, tmp)
-                tmp.pop()
+            for j in range(i, len(nums)):
+                if nums[j] not in counts:
+                    counts[nums[j]] = 0
+                counts[nums[j]] += 1
 
-        f(1, [])
-        return out
+                count = 0
+                for v in counts.values():
+                    if v >= 2:
+                        count += v * (v - 1) // 2
+
+                if count >= k:
+                    ans += 1
+
+        return ans
+
