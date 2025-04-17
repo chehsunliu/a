@@ -1,13 +1,15 @@
 class Solution:
-    def containsNearbyDuplicate(self, nums: List[int], k: int) -> bool:
-        counts = {}
+    def maxProfit(self, prices: List[int]) -> int:
+        m = prices[0]
+        ans = 0
 
-        for i in range(len(nums)):
-            if nums[i] not in counts:
-                counts[nums[i]] = []
-            elif i - counts[nums[i]][-1] <= k:
-                return True
+        for i in range(1, len(prices)):
+            if m < prices[i]:
+                ans = max(ans, prices[i] - m)
+            else:
+                m = prices[i]
 
-            counts[nums[i]].append(i)
+        return ans
 
-        return False
+# 7 5 1 3 6
+# 7 6 3 4 1
