@@ -1,34 +1,18 @@
 class Solution:
-    def countGood(self, nums: List[int], k: int) -> int:
-        ans = 0
-
+    def containsNearbyDuplicate(self, nums: List[int], k: int) -> bool:
         counts = {}
-        pairs = 0
-        l = 0
 
-        for r in range(len(nums)):
-            counts[nums[r]] = counts.get(nums[r], 0) + 1
-            pairs += counts[nums[r]] - 1
+        for i in range(len(nums)):
+            if nums[i] not in counts:
+                counts[nums[i]] = []
+            counts[nums[i]].append(i)
 
-            if pairs >= k:
-                ans += len(nums) - r
+        for indexes in counts.values():
+            if len(indexes) <= 1:
+                continue
 
-                while True:
-                    counts[nums[l]] -= 1
-                    pairs -= counts[nums[l]]
+            for j in range(1, len(indexes)):
+                if indexes[j] - indexes[j - 1] <= k:
+                    return True
 
-                    if pairs >= k:
-                        ans += len(nums) - r
-                        l += 1
-                    else:
-                        l += 1
-                        break
-
-            else:
-                pass
-
-        return ans
-
-# [3,1,4,3,2,2,4]
-#  l         r
-#    l       r
+        return False
