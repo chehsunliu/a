@@ -5,14 +5,9 @@ class Solution:
         for i in range(len(nums)):
             if nums[i] not in counts:
                 counts[nums[i]] = []
+            elif i - counts[nums[i]][-1] <= k:
+                return True
+
             counts[nums[i]].append(i)
-
-        for indexes in counts.values():
-            if len(indexes) <= 1:
-                continue
-
-            for j in range(1, len(indexes)):
-                if indexes[j] - indexes[j - 1] <= k:
-                    return True
 
         return False
