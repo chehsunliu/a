@@ -1,15 +1,20 @@
 class Solution:
-    def maxProfit(self, prices: List[int]) -> int:
-        m = prices[0]
-        ans = 0
+    def countAndSay(self, n: int) -> str:
+        if n == 1:
+            return "1"
 
-        for i in range(1, len(prices)):
-            if m < prices[i]:
-                ans = max(ans, prices[i] - m)
+        ans = ""
+        s = self.countAndSay(n - 1)
+        current_c = s[0]
+        count = 0
+
+        for c in s:
+            if c == current_c:
+                count += 1
             else:
-                m = prices[i]
+                ans += str(count) + current_c
+                count = 1
+                current_c = c
 
+        ans += str(count) + current_c
         return ans
-
-# 7 5 1 3 6
-# 7 6 3 4 1
