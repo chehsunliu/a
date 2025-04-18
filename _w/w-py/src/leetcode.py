@@ -1,36 +1,28 @@
 class Solution:
     def checkInclusion(self, s1: str, s2: str) -> bool:
-        counts_1 = {}
-        for c in s1:
-            if c not in counts_1:
-                counts_1[c] = 0
-            counts_1[c] += 1
+        if len(s1) > len(s2):
+            return False
 
-        counts_2 = {}
-        l = 0
-        while l < len(s2):
-            if s2[l] in counts_1:
-                r = l
-                while r < len(s2):
-                    if s2[r] in counts_1 and counts_2.get(s2[r], 0) < counts_1[s2[r]]:
-                        counts_2[s2[r]] = counts_2.get(s2[r], 0) + 1
-                        r += 1
+        s1_counts, s2_counts = {}, {}
 
-                        if r - l == len(s1):
-                            return True
+        for i in range(len(s1)):
+            s1_counts[s1[i]] = s1_counts.get(s1[i], 0) + 1
+            s2_counts[s2[i]] = s2_counts.get(s2[i], 0) + 1
 
-                    elif s2[r] in counts_1:
-                        counts_2[s2[l]] -= 1
-                        if counts_2[s2[l]] == 0:
-                            del counts_2[s2[l]]
-                        l += 1
+        if s1_counts == s2_counts:
+            return True
 
-                    else:
-                        counts_2 = {}
-                        l = r + 1
-                        break
+        l, r = 0, len(s1)
+        while r < len(s2):
+            s2_counts[s2[r]] = s2_counts.get(s2[r], 0) + 1
+            s2_counts[s2[l]] -= 1
+            if s2_counts[s2[l]] == 0:
+                del s2_counts[s2[l]]
 
-            else:
-                l += 1
+            if s1_counts == s2_counts:
+                return True
+
+            l += 1
+            r += 1
 
         return False
