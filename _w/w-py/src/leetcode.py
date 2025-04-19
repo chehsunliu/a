@@ -1,16 +1,25 @@
-import bisect
-
-
 class Solution:
-    def countFairPairs(self, nums: List[int], lower: int, upper: int) -> int:
-        nums = sorted(nums)
-        pairs = 0
+    def minSubArrayLen(self, target: int, nums: List[int]) -> int:
+        impossible_ans = len(nums) + 1
+        ans = impossible_ans
 
-        for i, v in enumerate(nums):
-            # lower - v <= v'
-            # v' <= upper - v
-            l = bisect.bisect_right(nums, lower - v - 1, lo=i + 1)
-            r = bisect.bisect_right(nums, upper - v, lo=i + 1)
-            pairs += r - l
+        l, r = 0, 0
 
-        return pairs
+        s = 0
+        while r < len(nums):
+            s += nums[r]
+            r += 1
+
+            if s >= target:
+                ans = min(ans, r - l)
+
+                while True:
+                    s -= nums[l]
+                    l += 1
+
+                    if s >= target:
+                        ans = min(ans, r - l)
+                    else:
+                        break
+
+        return ans if ans != impossible_ans else 0
