@@ -1,25 +1,12 @@
 class Solution:
-    def minSubArrayLen(self, target: int, nums: List[int]) -> int:
-        impossible_ans = len(nums) + 1
-        ans = impossible_ans
+    def numRabbits(self, answers: List[int]) -> int:
+        counts = {}
+        for v in answers:
+            if v not in counts:
+                counts[v] = 0
+            counts[v] += 1
 
-        l, r = 0, 0
-
-        s = 0
-        while r < len(nums):
-            s += nums[r]
-            r += 1
-
-            if s >= target:
-                ans = min(ans, r - l)
-
-                while True:
-                    s -= nums[l]
-                    l += 1
-
-                    if s >= target:
-                        ans = min(ans, r - l)
-                    else:
-                        break
-
-        return ans if ans != impossible_ans else 0
+        ans = 0
+        for k, count in counts.items():
+            ans += (1 + (count - 1) // (k + 1)) * (k + 1)
+        return ans
