@@ -1,15 +1,12 @@
 class Solution:
-    def twoSum(self, numbers: List[int], target: int) -> List[int]:
-        l, r = 0, len(numbers) - 1
+    def threeSum(self, nums: List[int]) -> List[List[int]]:
+        ans = set()
+        nums = sorted(nums)
 
-        while l < r:
-            m = numbers[l] + numbers[r]
-            if m == target:
-                return [l + 1, r + 1]
+        for i in range(len(nums)):
+            for j in range(i + 1, len(nums)):
+                for k in range(j + 1, len(nums)):
+                    if nums[i] + nums[j] + nums[k] == 0:
+                        ans.add((nums[i], nums[j], nums[k]))
 
-            if m > target:
-                r -= 1
-            else:
-                l += 1
-
-        raise Exception("GG")
+        return [list(vs) for vs in ans]
