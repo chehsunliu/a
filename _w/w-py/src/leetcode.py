@@ -1,21 +1,12 @@
 class Solution:
-    def numRescueBoats(self, people: List[int], limit: int) -> int:
-        people = sorted(people)
-        l, r = 0, len(people) - 1
+    def maxArea(self, height: List[int]) -> int:
+        ans = 0
+        l, r = 0, len(height) - 1
+        while l < r:
+            ans = max(ans, min(height[l], height[r]) * (r - l))
 
-        count = 0
-        while l - r < 1:
-            if people[l] + people[r] > limit:
-                r -= 1
-            else:
+            if height[l] < height[r]:
                 l += 1
+            else:
                 r -= 1
-            count += 1
-
-        return count
-
-
-# 1 2 2 3
-# 3 3 4 4, 7
-# (3, 3) (4) (4)
-# (3, 4) (3, 4)
+        return ans
