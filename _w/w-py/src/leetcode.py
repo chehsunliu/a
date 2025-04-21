@@ -1,31 +1,29 @@
 class Solution:
     def threeSum(self, nums: List[int]) -> List[List[int]]:
         ans = set()
+        nums = sorted(nums)
 
-        targets = {}
-        for i, v in enumerate(nums):
-            if v not in targets:
-                targets[v] = set()
-            targets[v].add(i)
+        for k in range(len(nums)):
+            if k > 0 and nums[k] == nums[k - 1]:
+                continue
 
-        for i in range(len(nums)):
-            for j in range(i + 1, len(nums)):
-                if j > 1 and nums[j] == nums[j - 1]:
-                    continue
+            for v1, v2 in search(nums, k + 1, -nums[k]):
+                ans.add((nums[k], v1, v2))
 
-                t = nums[i] + nums[j]
-                if (-t) not in targets:
-                    continue
+        return [list(v) for v in ans]
 
-                ks = targets[-t]
 
-                if nums[i] == nums[j] and len(ks) == 2:
-                    continue
-                if nums[i] == -t and len(ks) == 1:
-                    continue
-                if nums[j] == -t and len(ks) == 1:
-                    continue
+def search(nums: list[int], i: int, target: int):
+    l, r = i, len(nums) - 1
 
-                ans.add(tuple(sorted((nums[i], nums[j], -t))))
+    while l < r:
+        m = nums[l] + nums[r]
+        if m > target:
+            r -= 1
+        elif m < target:
+            l += 1
+        else:
+            yield nums[l], nums[r]
 
-        return [list(vs) for vs in ans]
+            l += 1
+            r -= 1
