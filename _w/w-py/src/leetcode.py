@@ -1,18 +1,34 @@
 class Solution:
-    def mergeAlternately(self, word1: str, word2: str) -> str:
-        s = ""
-        l1, l2 = 0, 0
+    def fourSum(self, nums: List[int], target: int) -> List[List[int]]:
+        nums = sorted(nums)
+        ans = []
 
-        while l1 + l2 < len(word1) + len(word2):
-            if l1 < len(word1) and l2 < len(word2):
-                s += word1[l1] + word2[l2]
-                l1 += 1
-                l2 += 1
-            elif l1 < len(word1):
-                s += word1[l1:]
-                break
-            else:
-                s += word2[l2:]
-                break
+        for i in range(len(nums)):
+            if i > 0 and nums[i] == nums[i - 1]:
+                continue
 
-        return s
+            for j in range(i + 1, len(nums)):
+                if j > i + 1 and nums[j] == nums[j - 1]:
+                    continue
+
+                for v1, v2 in search(nums, j + 1, target - nums[i] - nums[j]):
+                    ans.append([nums[i], nums[j], v1, v2])
+
+        return ans
+
+
+def search(nums: list[int], l: int, target: int):
+    r = len(nums) - 1
+    while l < r:
+        m = nums[l] + nums[r]
+        if m < target:
+            l += 1
+        elif m > target:
+            r -= 1
+        else:
+            yield nums[l], nums[r]
+
+            l += 1
+
+            while l < len(nums) and nums[l] == nums[l - 1]:
+                l += 1
