@@ -1,27 +1,29 @@
 class Solution:
     def merge(self, nums1: List[int], m: int, nums2: List[int], n: int) -> None:
-        tmp = [nums1[i] for i in range(m)]
+        i1 = m - 1
+        i2 = n - 1
 
-        l, r = 0, 0
-        for i in range(m + n):
-            if l < m and r < n:
-                if tmp[l] < nums2[r]:
-                    nums1[i] = tmp[l]
-                    l += 1
+        for i in range(m + n - 1, -1, -1):
+            if i1 >= 0 and i2 >= 0:
+                if nums1[i1] > nums2[i2]:
+                    nums1[i] = nums1[i1]
+                    i1 -= 1
                 else:
-                    nums1[i] = nums2[r]
-                    r += 1
+                    nums1[i] = nums2[i2]
+                    i2 -= 1
+                continue
 
-            elif l < m:
-                nums1[i] = tmp[l]
-                l += 1
+            if i1 >= 0:
+                nums1[i] = nums1[i1]
+                i1 -= 1
+                continue
 
-            elif r < n:
-                nums1[i] = nums2[r]
-                r += 1
+            if i2 >= 0:
+                nums1[i] = nums2[i2]
+                i2 -= 1
+                continue
 
-            else:
-                assert True
+            assert True
 
 
 # 4 5 6 0 0 0
