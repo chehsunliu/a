@@ -1,23 +1,22 @@
 class Solution:
-    def subarraySum(self, nums: List[int], k: int) -> int:
-        ans = 0
-        counts = {0: 1}
-        s = 0
+    def twoSumLessThanK(self, nums: List[int], k: int) -> int:
+        nums = sorted(nums)
+        minimum = -1
 
-        for v in nums:
-            s += v
-            if s - k in counts:
-                ans += counts[s - k]
-            counts[s] = counts.get(s, 0) + 1
+        l, r = 0, len(nums) - 1
 
-        return ans
+        while l < r:
+            m = nums[l] + nums[r]
 
+            if m < k:
+                l += 1
+                minimum = max(minimum, m)
 
-# 1 5 2 4 2
+            else:
+                r -= 1
 
-# 0:1
-# 2:3 = 0:3 - 0:1
-# 3:4 = 0:4 - 0:2
+        return minimum
 
-#1 6 8 12 14
-#-5 0 2 6 8
+# 1 8 23 24 33 34 54 75
+# l                  r
+# l               r
