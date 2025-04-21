@@ -1,12 +1,13 @@
 class Solution:
-    def maxArea(self, height: List[int]) -> int:
-        ans = 0
-        l, r = 0, len(height) - 1
-        while l < r:
-            ans = max(ans, min(height[l], height[r]) * (r - l))
-
-            if height[l] < height[r]:
-                l += 1
+    def calPoints(self, operations: List[str]) -> int:
+        records = []
+        for op in operations:
+            if op.isnumeric() or op[0] == "-":
+                records.append(int(op))
+            elif op == "+":
+                records.append(records[-2] + records[-1])
+            elif op == "D":
+                records.append(records[-1] * 2)
             else:
-                r -= 1
-        return ans
+                records.pop()
+        return sum(records)
