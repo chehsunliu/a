@@ -1,12 +1,21 @@
 class Solution:
-    def rotate(self, nums: List[int], k: int) -> None:
-        k %= len(nums)
+    def numRescueBoats(self, people: List[int], limit: int) -> int:
+        people = sorted(people)
+        l, r = 0, len(people) - 1
 
-        tmp = nums[len(nums) - k:len(nums)]
-        for i in range(len(nums) - 1, k - 1, -1):
-            nums[i] = nums[i - k]
-        for i in range(k):
-            nums[i] = tmp[i]
+        count = 0
+        while l - r < 1:
+            if people[l] + people[r] > limit:
+                r -= 1
+            else:
+                l += 1
+                r -= 1
+            count += 1
 
-# 1 2 3 4 5 6 7, k = 3
-# 5 6 7 1 2 3 4
+        return count
+
+
+# 1 2 2 3
+# 3 3 4 4, 7
+# (3, 3) (4) (4)
+# (3, 4) (3, 4)
