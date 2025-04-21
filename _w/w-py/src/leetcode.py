@@ -1,29 +1,28 @@
 class Solution:
-    def threeSum(self, nums: List[int]) -> List[List[int]]:
-        ans = set()
-        nums = sorted(nums)
+    def merge(self, nums1: List[int], m: int, nums2: List[int], n: int) -> None:
+        tmp = [nums1[i] for i in range(m)]
 
-        for k in range(len(nums)):
-            if k > 0 and nums[k] == nums[k - 1]:
-                continue
+        l, r = 0, 0
+        for i in range(m + n):
+            if l < m and r < n:
+                if tmp[l] < nums2[r]:
+                    nums1[i] = tmp[l]
+                    l += 1
+                else:
+                    nums1[i] = nums2[r]
+                    r += 1
 
-            for v1, v2 in search(nums, k + 1, -nums[k]):
-                ans.add((nums[k], v1, v2))
+            elif l < m:
+                nums1[i] = tmp[l]
+                l += 1
 
-        return [list(v) for v in ans]
+            elif r < n:
+                nums1[i] = nums2[r]
+                r += 1
+
+            else:
+                assert True
 
 
-def search(nums: list[int], i: int, target: int):
-    l, r = i, len(nums) - 1
-
-    while l < r:
-        m = nums[l] + nums[r]
-        if m > target:
-            r -= 1
-        elif m < target:
-            l += 1
-        else:
-            yield nums[l], nums[r]
-
-            l += 1
-            r -= 1
+# 4 5 6 0 0 0
+# 1 2 3
