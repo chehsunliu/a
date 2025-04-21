@@ -1,22 +1,24 @@
 class Solution:
-    def findClosestElements(self, arr: List[int], k: int, x: int) -> List[int]:
-        l, r = 0, len(arr) - 1
+    def numberOfArrays(self, differences: List[int], lower: int, upper: int) -> int:
+        v = 0
+        minimum, maximum = v, v
 
-        while r - l + 1 > k:
-            if x - arr[l] < arr[r] - x:
-                r -= 1
+        for diff in differences:
+            v += diff
+            minimum = min(minimum, v)
+            maximum = max(maximum, v)
 
-            elif x - arr[l] > arr[r] - x:
-                l += 1
+        # minimum += lower - minimum
+        if maximum + lower - minimum > upper:
+            return 0
 
-            else:
-                if arr[l] < arr[r]:
-                    r -= 1
-                else:
-                    l += 1
+        maximum += lower - minimum
+        return upper - maximum + 1
 
-        return arr[l:l + k]
-
-
-#  1  1  1 10 10 10 | x = 9
-#          ^
+# ...
+# 1 2 -1 3
+# 2 3 0 4
+# 3 4 1 5
+# 4 5 2 6
+# 5 6 3 7
+# ...
