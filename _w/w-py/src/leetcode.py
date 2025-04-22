@@ -1,26 +1,19 @@
-class Solution:
-    def asteroidCollision(self, asteroids: List[int]) -> List[int]:
-        s = []
-        for v in asteroids:
-            if len(s) == 0 or s[-1] < 0 or v > 0:
-                s.append(v)
-                continue
+class StockSpanner:
 
-            assert s[-1] > 0
-            assert v < 0
+    def __init__(self):
+        self._s = []
 
-            while True:
-                if -v > s[-1]:
-                    s.pop()
-                    if len(s) == 0 or s[-1] < 0:
-                        s.append(v)
-                        break
-                elif -v == s[-1]:
-                    s.pop()
-                    break
-                else:
-                    break
+    def next(self, price: int) -> int:
+        count = 1
+        while len(self._s) > 0 and self._s[-1][0] <= price:
+            _, count_old = self._s.pop()
+            count += count_old
+        self._s.append((price, count))
+        return count
 
-        return s
+# Your StockSpanner object will be instantiated and called as such:
+# obj = StockSpanner()
+# param_1 = obj.next(price)
 
-# 1 2 3 -2 3 -4 4
+# 100,1 85,6
+# 1 1 1 2 1 4 6
