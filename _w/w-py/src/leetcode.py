@@ -3,9 +3,15 @@ class Solution:
         return list(f(n))
 
 
+dp = {}
+
+
 def f(n: int):
     if n == 1:
         return {"()"}
+
+    if n in dp:
+        return dp[n]
 
     result = set()
 
@@ -17,6 +23,7 @@ def f(n: int):
             for r2 in f(n - i):
                 result.add(f"{r1}{r2}")
 
+    dp[n] = result
     return result
 
 
