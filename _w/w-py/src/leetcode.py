@@ -1,30 +1,30 @@
-class Solution:
-    def divide(self, dividend: int, divisor: int) -> int:
-        is_negative = (dividend < 0 and divisor > 0) or (dividend > 0 and divisor < 0)
-        dividend, divisor = abs(dividend), abs(divisor)
+class MyStack:
 
-        divisors = []
+    def __init__(self):
+        self._q = deque()
+        self._top = 0
 
-        dv = divisor
-        c = 1
-        while dv <= dividend:
-            divisors.append((dv, c))
-            dv = dv + dv
-            c = c + c
+    def push(self, x: int) -> None:
+        self._q.append(x)
+        self._top = x
 
-        ans = 0
-        i = len(divisors) - 1
-        while i >= 0:
-            dv, c = divisors[i]
-            if dividend >= dv:
-                dividend -= dv
-                ans += c
-            else:
-                i -= 1
+    def pop(self) -> int:
+        size = len(self._q)
+        for i in range(size - 1):
+            v = self._q.popleft()
+            self._q.append(v)
+            self._top = v
+        return self._q.popleft()
 
-        ans = -ans if is_negative else ans
+    def top(self) -> int:
+        return self._top
 
-        if ans == 2147483648:
-            return ans - 1
+    def empty(self) -> bool:
+        return len(self._q) == 0
 
-        return ans
+# Your MyStack object will be instantiated and called as such:
+# obj = MyStack()
+# obj.push(x)
+# param_2 = obj.pop()
+# param_3 = obj.top()
+# param_4 = obj.empty()
