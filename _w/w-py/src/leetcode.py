@@ -1,46 +1,20 @@
 class Solution:
     def generateParenthesis(self, n: int) -> List[str]:
-        return list(f(n))
+        ans = set()
+        f("", 0, 0, n, ans)
+        return list(ans)
 
 
-dp = {}
+def f(s: str, l_count: int, r_count: int, n: int, ans: set()):
+    if l_count == n and r_count == n:
+        ans.add(s)
+        return
 
+    if l_count == n:
+        ans.add(s + ")" * (n - r_count))
+        return
 
-def f(n: int):
-    if n == 1:
-        return {"()"}
+    f(s + "(", l_count + 1, r_count, n, ans)
 
-    if n in dp:
-        return dp[n]
-
-    result = set()
-
-    for r in f(n - 1):
-        result.add(f"({r})")
-
-    for i in range(1, n):
-        for r1 in f(i):
-            for r2 in f(n - i):
-                result.add(f"{r1}{r2}")
-
-    dp[n] = result
-    return result
-
-
-# f(4)
-# ( f(3) )
-# f(3) f(1)
-# f(2) f(2)
-# f(1) f(3)
-
-# f(3)
-# | ( f(2) )
-# | f(1) f(2)
-# | f(2) f(1)
-
-# f(2)
-# | (f(1))
-# | f(1) f(1)
-
-# f(1)
-# ()
+    if l_count >= r_count + 1:
+        f(s + ")", l_count, r_count + 1, n, ans)
