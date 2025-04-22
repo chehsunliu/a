@@ -1,30 +1,28 @@
-class MyStack:
+class MyQueue:
 
     def __init__(self):
-        self._q = deque()
-        self._top = 0
+        self._stack = []
 
     def push(self, x: int) -> None:
-        self._q.append(x)
-        self._top = x
+        tmp = []
+        while len(self._stack) > 0:
+            tmp.append(self._stack.pop())
+        self._stack.append(x)
+        while len(tmp) > 0:
+            self._stack.append(tmp.pop())
 
     def pop(self) -> int:
-        size = len(self._q)
-        for i in range(size - 1):
-            v = self._q.popleft()
-            self._q.append(v)
-            self._top = v
-        return self._q.popleft()
+        return self._stack.pop()
 
-    def top(self) -> int:
-        return self._top
+    def peek(self) -> int:
+        return self._stack[-1]
 
     def empty(self) -> bool:
-        return len(self._q) == 0
+        return len(self._stack) == 0
 
-# Your MyStack object will be instantiated and called as such:
-# obj = MyStack()
+# Your MyQueue object will be instantiated and called as such:
+# obj = MyQueue()
 # obj.push(x)
 # param_2 = obj.pop()
-# param_3 = obj.top()
+# param_3 = obj.peek()
 # param_4 = obj.empty()
