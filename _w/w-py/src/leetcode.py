@@ -1,30 +1,28 @@
-import heapq
+class Solution:
+    def evalRPN(self, tokens: List[str]) -> int:
+        def div(a: int, b: int) -> int:
+            if a < 0 and b > 0:
+                return - ((-a) // b)
+            if a > 0 and b < 0:
+                return - (a // (-b))
+            if a < 0 and b < 0:
+                return (-a) // (-b)
+            return a // b
 
+        operations = {
+            "+": lambda a, b: a + b,
+            "-": lambda a, b: a - b,
+            "*": lambda a, b: a * b,
+            "/": div,
+        }
 
-class MinStack:
-
-    def __init__(self):
-        self._s1 = []
-        self._s2 = []
-
-    def push(self, val: int) -> None:
-        self._s1.append(val)
-        self._s2.append(val if len(self._s2) == 0 else min(self._s2[-1], val))
-
-    def pop(self) -> None:
-        self._s1.pop()
-        self._s2.pop()
-
-    def top(self) -> int:
-        return self._s1[-1]
-
-    def getMin(self) -> int:
-        return self._s2[-1]
-
-
-# Your MinStack object will be instantiated and called as such:
-# obj = MinStack()
-# obj.push(val)
-# obj.pop()
-# param_3 = obj.top()
-# param_4 = obj.getMin()
+        nums = []
+        for token in tokens:
+            if token in operations:
+                op = operations[token]
+                v2 = nums.pop()
+                v1 = nums.pop()
+                nums.append(op(v1, v2))
+            else:
+                nums.append(int(token))
+        return nums[0]
