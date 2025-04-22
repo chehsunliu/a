@@ -1,28 +1,15 @@
-class MyQueue:
+class Solution:
+    def isValid(self, s: str) -> bool:
+        stack = []
+        m = { ")": "(", "}": "{", "]": "[" }
 
-    def __init__(self):
-        self._stack = []
+        for c in s:
+            if c in m:
+                if len(stack) == 0:
+                    return False
+                if stack.pop() != m[c]:
+                    return False
+            else:
+                stack.append(c)
 
-    def push(self, x: int) -> None:
-        tmp = []
-        while len(self._stack) > 0:
-            tmp.append(self._stack.pop())
-        self._stack.append(x)
-        while len(tmp) > 0:
-            self._stack.append(tmp.pop())
-
-    def pop(self) -> int:
-        return self._stack.pop()
-
-    def peek(self) -> int:
-        return self._stack[-1]
-
-    def empty(self) -> bool:
-        return len(self._stack) == 0
-
-# Your MyQueue object will be instantiated and called as such:
-# obj = MyQueue()
-# obj.push(x)
-# param_2 = obj.pop()
-# param_3 = obj.peek()
-# param_4 = obj.empty()
+        return len(stack) == 0
