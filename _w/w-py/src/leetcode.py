@@ -1,20 +1,26 @@
 class Solution:
-    def generateParenthesis(self, n: int) -> List[str]:
-        ans = set()
-        f("", 0, 0, n, ans)
-        return list(ans)
+    def asteroidCollision(self, asteroids: List[int]) -> List[int]:
+        s = []
+        for v in asteroids:
+            if len(s) == 0 or s[-1] < 0 or v > 0:
+                s.append(v)
+                continue
 
+            assert s[-1] > 0
+            assert v < 0
 
-def f(s: str, l_count: int, r_count: int, n: int, ans: set()):
-    if l_count == n and r_count == n:
-        ans.add(s)
-        return
+            while True:
+                if -v > s[-1]:
+                    s.pop()
+                    if len(s) == 0 or s[-1] < 0:
+                        s.append(v)
+                        break
+                elif -v == s[-1]:
+                    s.pop()
+                    break
+                else:
+                    break
 
-    if l_count == n:
-        ans.add(s + ")" * (n - r_count))
-        return
+        return s
 
-    f(s + "(", l_count + 1, r_count, n, ans)
-
-    if l_count >= r_count + 1:
-        f(s + ")", l_count, r_count + 1, n, ans)
+# 1 2 3 -2 3 -4 4
