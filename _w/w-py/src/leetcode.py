@@ -1,13 +1,11 @@
 class Solution:
-    def calPoints(self, operations: List[str]) -> int:
-        records = []
-        for op in operations:
-            if op.isnumeric() or op[0] == "-":
-                records.append(int(op))
-            elif op == "+":
-                records.append(records[-2] + records[-1])
-            elif op == "D":
-                records.append(records[-1] * 2)
-            else:
-                records.pop()
-        return sum(records)
+    def divide(self, dividend: int, divisor: int) -> int:
+        is_negative = (dividend < 0 and divisor > 0) or (dividend > 0 and divisor < 0)
+        dividend, divisor = abs(dividend), abs(divisor)
+
+        ans = 0
+        while dividend >= divisor:
+            dividend -= divisor
+            ans += 1
+
+        return -ans if is_negative else ans
