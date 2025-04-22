@@ -1,28 +1,39 @@
 class Solution:
-    def evalRPN(self, tokens: List[str]) -> int:
-        def div(a: int, b: int) -> int:
-            if a < 0 and b > 0:
-                return - ((-a) // b)
-            if a > 0 and b < 0:
-                return - (a // (-b))
-            if a < 0 and b < 0:
-                return (-a) // (-b)
-            return a // b
+    def generateParenthesis(self, n: int) -> List[str]:
+        return list(f(n))
 
-        operations = {
-            "+": lambda a, b: a + b,
-            "-": lambda a, b: a - b,
-            "*": lambda a, b: a * b,
-            "/": div,
-        }
 
-        nums = []
-        for token in tokens:
-            if token in operations:
-                op = operations[token]
-                v2 = nums.pop()
-                v1 = nums.pop()
-                nums.append(op(v1, v2))
-            else:
-                nums.append(int(token))
-        return nums[0]
+def f(n: int):
+    if n == 1:
+        return {"()"}
+
+    result = set()
+
+    for r in f(n - 1):
+        result.add(f"({r})")
+
+    for i in range(1, n):
+        for r1 in f(i):
+            for r2 in f(n - i):
+                result.add(f"{r1}{r2}")
+
+    return result
+
+
+# f(4)
+# ( f(3) )
+# f(3) f(1)
+# f(2) f(2)
+# f(1) f(3)
+
+# f(3)
+# | ( f(2) )
+# | f(1) f(2)
+# | f(2) f(1)
+
+# f(2)
+# | (f(1))
+# | f(1) f(1)
+
+# f(1)
+# ()
