@@ -4,30 +4,22 @@ import heapq
 class MinStack:
 
     def __init__(self):
-        self._storage = []
-        self._h = []
+        self._s1 = []
+        self._s2 = []
 
     def push(self, val: int) -> None:
-        self._storage.append(val)
-        heapq.heappush(self._h, val)
+        self._s1.append(val)
+        self._s2.append(val if len(self._s2) == 0 else min(self._s2[-1], val))
 
     def pop(self) -> None:
-        val = self._storage.pop()
-
-        tmp = []
-        while self._h[0] != val:
-            tmp.append(heapq.heappop(self._h))
-
-        heapq.heappop(self._h)
-
-        while tmp:
-            heapq.heappush(self._h, tmp.pop())
+        self._s1.pop()
+        self._s2.pop()
 
     def top(self) -> int:
-        return self._storage[-1]
+        return self._s1[-1]
 
     def getMin(self) -> int:
-        return self._h[0]
+        return self._s2[-1]
 
 
 # Your MinStack object will be instantiated and called as such:
