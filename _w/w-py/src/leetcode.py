@@ -1,19 +1,42 @@
+class Car:
+    def __init__(self, pos: int, speed: int, target: int):
+        self.pos = pos
+        self.speed = speed
+        self.t = (target - pos) / speed
+
+    def __repr__(self) -> str:
+        return f"Car({self.pos}, {self.speed}, {self.t})"
+
+
 class Solution:
-    def countLargestGroup(self, n: int) -> int:
-        groups = {}
-        mx = 0
+    def carFleet(self, target: int, position: List[int], speed: List[int]) -> int:
+        cars = []
+        for i in range(len(position)):
+            cars.append(Car(pos=position[i], speed=speed[i], target=target))
 
-        for v in range(1, n + 1):
-            s = 0
-            while v > 0:
-                s += v % 10
-                v //= 10
-            groups[s] = groups.get(s, 0) + 1
-            mx = max(mx, groups[s])
-
+        cars = sorted(cars, key=lambda c: c.pos)
         count = 0
-        for v in groups.values():
-            if v == mx:
-                count += 1
 
-        return count
+        while len(cars) > 1:
+            car = cars.pop()
+
+            if car.t < cars[-1].t:
+                count += 1
+            else:
+                cars[-1] = car
+
+        return count + bool(cars)
+
+
+# 12
+#  2 4 1 1 3
+# 10 8 0 5 3
+#  1 1 12 7 3
+
+#  2 4 3 1  1
+# 10 8 3 5  0
+#  1 1 3 7 12
+
+#  1 3 1 4  2
+#  0 3 5 8 10
+# 12 3 7 1  1
