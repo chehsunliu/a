@@ -1,15 +1,31 @@
 class Solution:
-    def mySqrt(self, x: int) -> int:
-        l, r = 1, x
+    def searchMatrix(self, matrix: List[List[int]], target: int) -> bool:
+        i = search_v(matrix, target)
+
+        l, r = 0, len(matrix[i]) - 1
 
         while l <= r:
             m = (l + r) // 2
-            v = m * m
-            if v == x:
-                return m
-            elif v > x:
-                r = m - 1
-            else:
+            if matrix[i][m] == target:
+                return True
+            elif matrix[i][m] < target:
                 l = m + 1
+            else:
+                r = m - 1
 
-        return r
+        return False
+
+
+def search_v(matrix: list[list[int]], target: int):
+    l, r = 0, len(matrix) - 1
+
+    while l <= r:
+        m = (l + r) // 2
+        if matrix[m][0] == target:
+            return m
+        elif matrix[m][0] < target:
+            l = m + 1
+        else:
+            r = m - 1
+
+    return r
