@@ -1,24 +1,26 @@
 class Solution:
-    def minEatingSpeed(self, piles: List[int], h: int) -> int:
-        l, r = 1, max(piles)
+    def shipWithinDays(self, weights: List[int], days: int) -> int:
+        l, r = max(weights), sum(weights)
 
         while l <= r:
-            m = (l + r) // 2
-            h_actual = f(piles, m)
-            if h_actual <= h:
-                r = m - 1
+            w0 = (l + r) // 2
+            d0 = f(weights, w0)
+
+            if d0 <= days:
+                r = w0 - 1
             else:
-                l = m + 1
+                l = w0 + 1
 
         return l
 
-# l m r
-#         r -> h_a < h
-# h_a > h <- l
 
-
-def f(piles: list[int], k: int) -> int:
-    h = 0
-    for pile in piles:
-        h += pile // k + (pile % k != 0)
-    return h
+def f(weights: list[int], w: int) -> int:
+    days = 0
+    acc = 0
+    for weight in weights:
+        if acc + weight > w:
+            days += 1
+            acc = weight
+        else:
+            acc += weight
+    return days + 1
