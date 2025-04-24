@@ -1,31 +1,23 @@
+# The guess API is already defined for you.
+# @param num, your guess
+# @return -1 if num is higher than the picked number
+#          1 if num is lower than the picked number
+#          otherwise return 0
+# def guess(num: int) -> int:
+
 class Solution:
-    def countCompleteSubarrays(self, nums: List[int]) -> int:
-        counts = {}
-        for v in nums:
-            counts[v] = counts.get(v, 0) + 1
+    def guessNumber(self, n: int) -> int:
+        l, r = 1, n
 
-        distinct_count = len(counts)
+        while l <= r:
+            m = (l + r) // 2
+            result = guess(m)
 
-        counts = {}
-        l = 0
-        ans = 0
+            if result == 0:
+                return m
+            elif result < 0:
+                r = m - 1
+            else:
+                l = m + 1
 
-        for r in range(len(nums)):
-            counts[nums[r]] = counts.get(nums[r], 0) + 1
-            if len(counts) < distinct_count:
-                continue
-
-            while len(counts) == distinct_count and l <= r:
-                ans += len(nums) - r
-                counts[nums[l]] -= 1
-                if counts[nums[l]] == 0:
-                    del counts[nums[l]]
-                l += 1
-
-        return ans
-
-#  0 1 2 3 4 5 6 7 8 9
-#  1,2,3,4,5,6,2,7,8    o
-# (1,2,3,4,5,6,2,7,8,1) o
-#    2,3,4,5,6,2,7,8    x
-#    2,3,4,5,6,2,7,8,1  o
+        assert True
