@@ -1,19 +1,31 @@
 class Solution:
-    def searchInsert(self, nums: List[int], target: int) -> int:
-        l, r = 0, len(nums) - 1
+    def countCompleteSubarrays(self, nums: List[int]) -> int:
+        counts = {}
+        for v in nums:
+            counts[v] = counts.get(v, 0) + 1
 
-        while l <= r:
-            m = (l + r) // 2
+        distinct_count = len(counts)
 
-            if nums[m] == target:
-                return m
-            elif nums[m] < target:
-                l = m + 1
-            else:
-                r = m - 1
+        counts = {}
+        l = 0
+        ans = 0
 
-        return l
+        for r in range(len(nums)):
+            counts[nums[r]] = counts.get(nums[r], 0) + 1
+            if len(counts) < distinct_count:
+                continue
 
-# 0 1 2 3
-# 1 3 5 6 | 2
-# r l
+            while len(counts) == distinct_count and l <= r:
+                ans += len(nums) - r
+                counts[nums[l]] -= 1
+                if counts[nums[l]] == 0:
+                    del counts[nums[l]]
+                l += 1
+
+        return ans
+
+#  0 1 2 3 4 5 6 7 8 9
+#  1,2,3,4,5,6,2,7,8    o
+# (1,2,3,4,5,6,2,7,8,1) o
+#    2,3,4,5,6,2,7,8    x
+#    2,3,4,5,6,2,7,8,1  o
