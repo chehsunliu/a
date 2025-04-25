@@ -1,29 +1,29 @@
 # Definition for singly-linked list.
 # class ListNode:
-#     def __init__(self, x):
-#         self.val = x
-#         self.next = None
-
+#     def __init__(self, val=0, next=None):
+#         self.val = val
+#         self.next = next
 class Solution:
-    def hasCycle(self, head: Optional[ListNode]) -> bool:
-        if head is None:
-            return False
+    def reorderList(self, head: Optional[ListNode]) -> None:
+        if not head:
+            return
 
-        ptr1 = head
-        ptr2 = head
+        queue = deque()
 
-        while ptr1 and ptr2:
-            ptr1 = ptr1.next
-            ptr2 = ptr2.next
+        ptr = head.next
+        while ptr:
+            queue.append(ptr)
+            ptr = ptr.next
 
-            if not ptr2:
-                break
+        ptr = head
+        for i in range(len(queue)):
+            if i % 2 == 0:
+                node = queue.pop()
 
-            ptr2 = ptr2.next
-            if not ptr1 or not ptr2:
-                break
+            else:
+                node = queue.popleft()
 
-            if id(ptr1) == id(ptr2):
-                return True
+            ptr.next = node
+            ptr = node
 
-        return False
+        ptr.next = None
