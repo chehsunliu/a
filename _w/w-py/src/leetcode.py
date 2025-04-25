@@ -4,15 +4,35 @@
 #         self.val = val
 #         self.next = next
 class Solution:
-    def reverseList(self, head: Optional[ListNode]) -> Optional[ListNode]:
-        ptr = head
-        ptr_prev = None
+    def mergeTwoLists(self, list1: Optional[ListNode], list2: Optional[ListNode]) -> Optional[ListNode]:
+        root = ListNode()
 
-        while ptr is not None:
-            ptr_next = ptr.next
-            ptr.next = ptr_prev
+        ptr = root
+        ptr1 = list1
+        ptr2 = list2
 
-            ptr_prev = ptr
-            ptr = ptr_next
+        while ptr1 or ptr2:
+            if ptr1 and ptr2:
+                if ptr1.val < ptr2.val:
+                    ptr.next = ptr1
+                    ptr = ptr1
+                    ptr1 = ptr1.next
+                else:
+                    ptr.next = ptr2
+                    ptr = ptr2
+                    ptr2 = ptr2.next
 
-        return ptr_prev
+            elif ptr1:
+                ptr.next = ptr1
+                ptr = ptr1
+                ptr1 = ptr1.next
+
+            elif ptr2:
+                ptr.next = ptr2
+                ptr = ptr2
+                ptr2 = ptr2.next
+
+            else:
+                assert True
+
+        return root.next
