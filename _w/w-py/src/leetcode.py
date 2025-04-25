@@ -1,38 +1,29 @@
 # Definition for singly-linked list.
 # class ListNode:
-#     def __init__(self, val=0, next=None):
-#         self.val = val
-#         self.next = next
+#     def __init__(self, x):
+#         self.val = x
+#         self.next = None
+
 class Solution:
-    def mergeTwoLists(self, list1: Optional[ListNode], list2: Optional[ListNode]) -> Optional[ListNode]:
-        root = ListNode()
+    def hasCycle(self, head: Optional[ListNode]) -> bool:
+        if head is None:
+            return False
 
-        ptr = root
-        ptr1 = list1
-        ptr2 = list2
+        ptr1 = head
+        ptr2 = head
 
-        while ptr1 or ptr2:
-            if ptr1 and ptr2:
-                if ptr1.val < ptr2.val:
-                    ptr.next = ptr1
-                    ptr = ptr1
-                    ptr1 = ptr1.next
-                else:
-                    ptr.next = ptr2
-                    ptr = ptr2
-                    ptr2 = ptr2.next
+        while ptr1 and ptr2:
+            ptr1 = ptr1.next
+            ptr2 = ptr2.next
 
-            elif ptr1:
-                ptr.next = ptr1
-                ptr = ptr1
-                ptr1 = ptr1.next
+            if not ptr2:
+                break
 
-            elif ptr2:
-                ptr.next = ptr2
-                ptr = ptr2
-                ptr2 = ptr2.next
+            ptr2 = ptr2.next
+            if not ptr1 or not ptr2:
+                break
 
-            else:
-                assert True
+            if id(ptr1) == id(ptr2):
+                return True
 
-        return root.next
+        return False
