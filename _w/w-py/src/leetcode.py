@@ -1,21 +1,17 @@
 class Solution:
     def findDuplicate(self, nums: List[int]) -> int:
-        history = set()
+        def count(nums: list[int], x: int) -> int:
+            return sum([v <= x for v in nums])
 
-        for v in nums:
-            if v in history:
-                return v
+        l, r = 1, len(nums)
+        while l <= r:
+            m = (l + r) // 2
+            if count(nums, m) <= m:
+                l = m + 1
+            else:
+                r = m - 1
 
-            history.add(v)
-
-        assert True
+        return l
 
 
-# 0 1 2 3 4
-# 1 2 4 3 4
-
-# 0 1 2 3 4
-# 1 3 4 2 1
-
-# 1 3 2 4
-# 3 4 3 4
+# 1 2 3 4 4 5
