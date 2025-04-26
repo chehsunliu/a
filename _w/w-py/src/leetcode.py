@@ -1,17 +1,35 @@
+# Definition for singly-linked list.
+# class ListNode:
+#     def __init__(self, val=0, next=None):
+#         self.val = val
+#         self.next = next
 class Solution:
-    def findDuplicate(self, nums: List[int]) -> int:
-        def count(nums: list[int], x: int) -> int:
-            return sum([v <= x for v in nums])
+    def reverseBetween(self, head: Optional[ListNode], left: int, right: int) -> Optional[ListNode]:
+        dummy = ListNode()
+        dummy.next = head
+        ptr_l = head
+        ptr_l_prev = dummy
 
-        l, r = 1, len(nums)
-        while l <= r:
-            m = (l + r) // 2
-            if count(nums, m) <= m:
-                l = m + 1
-            else:
-                r = m - 1
+        for _ in range(left - 1):
+            ptr_l_prev = ptr_l
+            ptr_l = ptr_l.next
 
-        return l
+        ptr = ptr_l
+        ptr_prev = None
 
+        for _ in range(right - left + 1):
+            ptr_next = ptr.next
+            ptr.next = ptr_prev
+            ptr_prev = ptr
+            ptr = ptr_next
 
-# 1 2 3 4 4 5
+        ptr_l.next = ptr
+        ptr_l_prev.next = ptr_prev
+
+        return dummy.next
+
+# 1 ptr_l_prev
+# 2 ptr_l
+# 3
+# 4 ptr_prev
+# 5 ptr
