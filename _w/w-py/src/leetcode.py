@@ -5,25 +5,57 @@
 #         self.next = next
 class Solution:
     def reorderList(self, head: Optional[ListNode]) -> None:
-        if not head:
-            return
+        head2 = split_second_half(head)
+        head2 = reverse(head2)
 
-        queue = deque()
+        # 1 2 3
+        # 6 5 4
+        while head2:
+            head_next = head.next
+            head2_next = head2.next
 
-        ptr = head.next
-        while ptr:
-            queue.append(ptr)
-            ptr = ptr.next
+            head.next = head2
+            head2.next = head_next
 
-        ptr = head
-        for i in range(len(queue)):
-            if i % 2 == 0:
-                node = queue.pop()
+            head = head_next
+            head2 = head2_next
 
-            else:
-                node = queue.popleft()
+def split_second_half(head: ListNode | None) -> ListNode:
+    """
+    1 2
+    ^
+    1 2 3
+      ^ ^
+    1 2 3 4
+      ^ ^
+    1 2 3 4 5
+        ^   ^
+    1 2 3 4 5 6
+        ^   ^
+    1 2 3 4 5 6 7
+          ^     ^
+    """
 
-            ptr.next = node
-            ptr = node
+    ptr_1x = ptr_2x = head
 
-        ptr.next = None
+    while ptr_2x.next and ptr_2x.next.next:
+        ptr_2x = ptr_2x.next.next
+        ptr_1x = ptr_1x.next
+
+    result = ptr_1x.next
+    ptr_1x.next = None
+    return result
+
+
+def reverse(head: ListNode | None) -> ListNode:
+    ptr = head
+    ptr_prev = None
+
+    while ptr:
+        ptr_next = ptr.next
+        ptr.next = ptr_prev
+        ptr_prev = ptr
+
+        ptr = ptr_next
+
+    return ptr_prev
