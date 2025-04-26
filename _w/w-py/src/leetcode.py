@@ -1,17 +1,32 @@
-# Definition for singly-linked list.
-# class ListNode:
-#     def __init__(self, val=0, next=None):
-#         self.val = val
-#         self.next = next
+"""
+# Definition for a Node.
+class Node:
+    def __init__(self, x: int, next: 'Node' = None, random: 'Node' = None):
+        self.val = int(x)
+        self.next = next
+        self.random = random
+"""
+
 class Solution:
-    def removeNthFromEnd(self, head: Optional[ListNode], n: int) -> Optional[ListNode]:
-        _, head = f(head, n)
-        return head
+    def copyRandomList(self, head: 'Optional[Node]') -> 'Optional[Node]':
+        mem = {}
 
-def f(node: ListNode | None, n: int):
-    if not node:
-        return 1, None
+        ptr = head
+        ptr_prev = None
 
-    i, node_next = f(node.next, n)
-    node.next = node_next
-    return i + 1, node.next if i == n else node
+        while ptr:
+            mem[id(ptr)] = Node(ptr.val)
+
+            if ptr_prev:
+                mem[id(ptr_prev)].next = mem[id(ptr)]
+
+            ptr_prev = ptr
+            ptr = ptr.next
+
+        ptr = head
+        while ptr:
+            if ptr.random:
+                mem[id(ptr)].random = mem[id(ptr.random)]
+            ptr = ptr.next
+
+        return mem[id(head)] if head else None
