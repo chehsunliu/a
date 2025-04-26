@@ -1,19 +1,21 @@
-# Definition for singly-linked list.
-# class ListNode:
-#     def __init__(self, x):
-#         self.val = x
-#         self.next = None
-
 class Solution:
-    def detectCycle(self, head: Optional[ListNode]) -> Optional[ListNode]:
+    def findDuplicate(self, nums: List[int]) -> int:
         history = set()
 
-        ptr = head
-        while ptr:
-            if id(ptr) in history:
-                return ptr
+        for v in nums:
+            if v in history:
+                return v
 
-            history.add(id(ptr))
-            ptr = ptr.next
+            history.add(v)
 
-        return None
+        assert True
+
+
+# 0 1 2 3 4
+# 1 2 4 3 4
+
+# 0 1 2 3 4
+# 1 3 4 2 1
+
+# 1 3 2 4
+# 3 4 3 4
