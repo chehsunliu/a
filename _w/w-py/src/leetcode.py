@@ -1,35 +1,70 @@
-# Definition for singly-linked list.
-# class ListNode:
-#     def __init__(self, val=0, next=None):
-#         self.val = val
-#         self.next = next
-class Solution:
-    def reverseBetween(self, head: Optional[ListNode], left: int, right: int) -> Optional[ListNode]:
-        dummy = ListNode()
-        dummy.next = head
-        ptr_l = head
-        ptr_l_prev = dummy
+class Node:
+    def __init__(self, kv: (int, int), prev=None, next=None):
+        self.key = kv[0]
+        self.value = kv[1]
+        self.prev = prev
+        self.next = next
 
-        for _ in range(left - 1):
-            ptr_l_prev = ptr_l
-            ptr_l = ptr_l.next
 
-        ptr = ptr_l
-        ptr_prev = None
+class LRUCache:
 
-        for _ in range(right - left + 1):
-            ptr_next = ptr.next
-            ptr.next = ptr_prev
-            ptr_prev = ptr
-            ptr = ptr_next
+    def __init__(self, capacity: int):
+        self.capacity = capacity
+        self.map = {}
+        self.head = Node((0, 0)) # point to the most recently used k/v.
+        self.tail = Node((0, 0))
 
-        ptr_l.next = ptr
-        ptr_l_prev.next = ptr_prev
+        self.head.next = self.tail
+        self.tail.prev = self.head
 
-        return dummy.next
+    def get(self, key: int) -> int:
+        if key not in self.map:
+            return -1
 
-# 1 ptr_l_prev
-# 2 ptr_l
-# 3
-# 4 ptr_prev
-# 5 ptr
+        # h - 1 - 2 - 3 - 4 - 5 | k = 3
+        # h - 3 - 1 - 2 - 4 - 5
+        node = self.map[key]
+        node_l = node.prev
+        node_r = node.next
+        node_l.next = node_r
+        node_r.prev = node_l
+
+        head_next = self.head.next
+        self.head.next = node
+        node.prev = self.head
+        node.next = head_next
+        head_next.prev = node
+
+        return node.value
+
+    def put(self, key: int, value: int) -> None:
+        if key not in self.map:
+            if len(self.map) == self.capacity:
+                node = self.tail.prev
+                node_l = node.prev
+                node_l.next = self.tail
+                self.tail.prev = node_l
+                del self.map[node.key]
+
+            node = Node((key, value))
+        else:
+            node = self.map[key]
+            node.value = value
+
+            node_l = node.prev
+            node_r = node.next
+            node_l.next = node_r
+            node_r.prev = node_l
+
+        head_next = self.head.next
+        self.head.next = node
+        node.prev = self.head
+        node.next = head_next
+        head_next.prev = node
+        self.map[key] = node
+
+
+# Your LRUCache object will be instantiated and called as such:
+# obj = LRUCache(capacity)
+# param_1 = obj.get(key)
+# obj.put(key,value)
