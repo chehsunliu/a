@@ -1,35 +1,15 @@
-# Definition for singly-linked list.
-# class ListNode:
-#     def __init__(self, val=0, next=None):
-#         self.val = val
-#         self.next = next
 class Solution:
-    def reverseBetween(self, head: Optional[ListNode], left: int, right: int) -> Optional[ListNode]:
-        dummy = ListNode()
-        dummy.next = head
-        ptr_l = head
-        ptr_l_prev = dummy
+    def findCommonResponse(self, responses: List[List[str]]) -> str:
+        rs = [set(r) for r in responses]
 
-        for _ in range(left - 1):
-            ptr_l_prev = ptr_l
-            ptr_l = ptr_l.next
+        counts = {}
+        for r in rs:
+            for s in r:
+                counts[s] = counts.get(s, 0) + 1
 
-        ptr = ptr_l
-        ptr_prev = None
+        arr = []
+        for s, count in counts.items():
+            arr.append((-count, s))
 
-        for _ in range(right - left + 1):
-            ptr_next = ptr.next
-            ptr.next = ptr_prev
-            ptr_prev = ptr
-            ptr = ptr_next
-
-        ptr_l.next = ptr
-        ptr_l_prev.next = ptr_prev
-
-        return dummy.next
-
-# 1 ptr_l_prev
-# 2 ptr_l
-# 3
-# 4 ptr_prev
-# 5 ptr
+        arr = sorted(arr)
+        return arr[0][1]©leetcode
