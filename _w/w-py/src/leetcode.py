@@ -1,32 +1,35 @@
-"""
-# Definition for a Node.
-class Node:
-    def __init__(self, x: int, next: 'Node' = None, random: 'Node' = None):
-        self.val = int(x)
-        self.next = next
-        self.random = random
-"""
-
+# Definition for singly-linked list.
+# class ListNode:
+#     def __init__(self, val=0, next=None):
+#         self.val = val
+#         self.next = next
 class Solution:
-    def copyRandomList(self, head: 'Optional[Node]') -> 'Optional[Node]':
-        mem = {}
+    def addTwoNumbers(self, l1: Optional[ListNode], l2: Optional[ListNode]) -> Optional[ListNode]:
+        dummy = ListNode()
+        ptr = dummy
+        carry = 0
 
-        ptr = head
-        ptr_prev = None
+        while l1 or l2:
+            if l1 and l2:
+                v = l1.val + l2.val + carry
+                l1 = l1.next
+                l2 = l2.next
 
-        while ptr:
-            mem[id(ptr)] = Node(ptr.val)
+            elif l1:
+                v = l1.val + carry
+                l1 = l1.next
 
-            if ptr_prev:
-                mem[id(ptr_prev)].next = mem[id(ptr)]
+            else:
+                v = l2.val + carry
+                l2 = l2.next
 
-            ptr_prev = ptr
+            carry = v // 10
+            node = ListNode(v % 10)
+            
+            ptr.next = node
             ptr = ptr.next
 
-        ptr = head
-        while ptr:
-            if ptr.random:
-                mem[id(ptr)].random = mem[id(ptr.random)]
-            ptr = ptr.next
+        if carry:
+            ptr.next = ListNode(carry)
 
-        return mem[id(head)] if head else None
+        return dummy.next
