@@ -1,15 +1,30 @@
+mod = 1000000007
+
+
 class Solution:
-    def findCommonResponse(self, responses: List[List[str]]) -> str:
-        rs = [set(r) for r in responses]
+    def baseUnitConversions(self, conversions: List[List[int]]) -> List[int]:
+        n = len(conversions) + 1
+        ans = [0] * n
 
-        counts = {}
-        for r in rs:
-            for s in r:
-                counts[s] = counts.get(s, 0) + 1
+        map = {}
+        for su, tu, factor in conversions:
+            if su not in map:
+                map[su] = []
 
-        arr = []
-        for s, count in counts.items():
-            arr.append((-count, s))
+            map[su].append((tu, factor))
 
-        arr = sorted(arr)
-        return arr[0][1]©leetcode
+        queue = deque()
+        queue.append((0, 1))
+
+        while len(queue) > 0:
+            su, value = queue.popleft()
+            ans[su] = value
+
+            if su not in map:
+                continue
+
+            for tu, factor in map[su]:
+                tu_value = (value * factor) % mod
+                queue.append((tu, tu_value))
+
+        return ans

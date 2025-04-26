@@ -1,35 +1,30 @@
-# Definition for singly-linked list.
-# class ListNode:
-#     def __init__(self, val=0, next=None):
-#         self.val = val
-#         self.next = next
+mod = 1000000007
+
+
 class Solution:
-    def reverseBetween(self, head: Optional[ListNode], left: int, right: int) -> Optional[ListNode]:
-        dummy = ListNode()
-        dummy.next = head
-        ptr_l = head
-        ptr_l_prev = dummy
+    def baseUnitConversions(self, conversions: List[List[int]]) -> List[int]:
+        n = len(conversions) + 1
+        ans = [0] * n
 
-        for _ in range(left - 1):
-            ptr_l_prev = ptr_l
-            ptr_l = ptr_l.next
+        map = {}
+        for su, tu, factor in conversions:
+            if su not in map:
+                map[su] = []
 
-        ptr = ptr_l
-        ptr_prev = None
+            map[su].append((tu, factor))
 
-        for _ in range(right - left + 1):
-            ptr_next = ptr.next
-            ptr.next = ptr_prev
-            ptr_prev = ptr
-            ptr = ptr_next
+        queue = deque()
+        queue.append((0, 1))
 
-        ptr_l.next = ptr
-        ptr_l_prev.next = ptr_prev
+        while len(queue) > 0:
+            su, value = queue.popleft()
+            ans[su] = value
 
-        return dummy.next
+            if su not in map:
+                continue
 
-# 1 ptr_l_prev
-# 2 ptr_l
-# 3
-# 4 ptr_prev
-# 5 ptr
+            for tu, factor in map[su]:
+                tu_value = (value * factor) % mod
+                queue.append((tu, tu_value))
+
+        return ans
