@@ -1,11 +1,12 @@
 class Solution:
-    def findKthLargest(self, nums: List[int], k: int) -> int:
-        hs = []
+    def subsetXORSum(self, nums: List[int]) -> int:
+        ans = 0
 
-        for v in nums:
-            if len(hs) < k:
-                heapq.heappush(hs, v)
-            else:
-                heapq.heappushpop(hs, v)
+        def f(index: int, x: int):
+            nonlocal ans
+            for i in range(index, len(nums)):
+                ans += x ^ nums[i]
+                f(i + 1, x ^ nums[i])
 
-        return hs[0]
+        f(0, 0)
+        return ans
