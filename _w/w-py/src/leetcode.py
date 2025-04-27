@@ -5,6 +5,13 @@
 #         self.left = left
 #         self.right = right
 class Solution:
+    def isSubtree(self, root: Optional[TreeNode], subRoot: Optional[TreeNode]) -> bool:
+        ans = self.isSameTree(root, subRoot)
+        if root:
+            ans = ans or self.isSubtree(root.left, subRoot)
+            ans = ans or self.isSubtree(root.right, subRoot)
+        return ans
+
     def isSameTree(self, p: Optional[TreeNode], q: Optional[TreeNode]) -> bool:
         if not p and not q:
             return True
