@@ -1,31 +1,27 @@
 class Solution:
-    def letterCombinations(self, digits: str) -> List[str]:
-        if not digits:
-            return []
+    def islandPerimeter(self, grid: List[List[int]]) -> int:
+        ans = 0
 
-        digit_to_alphas = {
-            "2": "abc",
-            "3": "def",
-            "4": "ghi",
-            "5": "jkl",
-            "6": "mno",
-            "7": "pqrs",
-            "8": "tuv",
-            "9": "wxyz",
-        }
-        ans = []
+        for i in range(len(grid)):
+            for j in range(len(grid[0])):
+                if grid[i][j] == 0:
+                    continue
 
-        def f(index: int, s: str):
-            nonlocal digit_to_alphas, ans
+                if i - 1 >= 0:
+                    ans += grid[i - 1][j] == 0
+                else:
+                    ans += 1
+                if j - 1 >= 0:
+                    ans += grid[i][j - 1] == 0
+                else:
+                    ans += 1
+                if i + 1 < len(grid):
+                    ans += grid[i + 1][j] == 0
+                else:
+                    ans += 1
+                if j + 1 < len(grid[0]):
+                    ans += grid[i][j + 1] == 0
+                else:
+                    ans += 1
 
-            if index >= len(digits):
-                ans.append(s)
-                return
-
-            for c in digit_to_alphas[digits[index]]:
-                s += c
-                f(index + 1, s)
-                s = s[:-1]
-
-        f(0, "")
         return ans
