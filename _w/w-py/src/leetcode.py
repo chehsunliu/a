@@ -1,18 +1,25 @@
 class Solution:
-    def subsets(self, nums: List[int]) -> List[List[int]]:
+    def combinationSum(self, candidates: List[int], target: int) -> List[List[int]]:
+        candidates = sorted(candidates)
         ans = []
 
-        def f(index: int, arr: list[int]):
+        def f(index: int, arr: list[int], acc: int):
             nonlocal ans
 
-            if index >= len(nums):
+            if acc == target:
                 ans.append(arr[:])
                 return
 
-            arr.append(nums[index])
-            f(index + 1, arr)
-            arr.pop()
-            f(index + 1, arr)
+            if acc > target:
+                return
 
-        f(0, [])
+            if index >= len(candidates):
+                return
+
+            arr.append(candidates[index])
+            f(index, arr, acc + candidates[index])
+            arr.pop()
+            f(index + 1, arr, acc)
+
+        f(0, [], 0)
         return ans
