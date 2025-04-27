@@ -1,20 +1,22 @@
-# Definition for a binary tree node.
-# class TreeNode:
-#     def __init__(self, val=0, left=None, right=None):
-#         self.val = val
-#         self.left = left
-#         self.right = right
-class Solution:
-    def kthSmallest(self, root: Optional[TreeNode], k: int) -> int:
-        values = []
-        f(root, values)
-        return values[k - 1]
+class KthLargest:
+
+    def __init__(self, k: int, nums: List[int]):
+        heapq.heapify(nums)
+        for _ in range(len(nums) - k):
+            heapq.heappop(nums)
+
+        self.nums = nums
+        self.k = k
+
+    def add(self, val: int) -> int:
+        if len(self.nums) < self.k:
+            heapq.heappush(self.nums, val)
+            return self.nums[0]
+
+        heapq.heappushpop(self.nums, val)
+        return self.nums[0]
 
 
-def f(node: TreeNode | None, values):
-    if not node:
-        return
-
-    f(node.left, values)
-    values.append(node.val)
-    f(node.right, values)
+# Your KthLargest object will be instantiated and called as such:
+# obj = KthLargest(k, nums)
+# param_1 = obj.add(val)
