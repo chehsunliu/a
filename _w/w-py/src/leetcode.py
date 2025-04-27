@@ -5,22 +5,24 @@
 #         self.left = left
 #         self.right = right
 class Solution:
-    def deleteNode(self, root: Optional[TreeNode], key: int) -> Optional[TreeNode]:
+    def levelOrder(self, root: Optional[TreeNode]) -> List[List[int]]:
         if not root:
-            return None
+            return []
 
-        if root.val != key:
-            root.left = self.deleteNode(root.left, key)
-            root.right = self.deleteNode(root.right, key)
-            return root
+        ans = []
+        queue = deque()
+        queue.append((0, root))
 
-        if root.left and root.right:
-            ptr_prev = root.right
-            ptr = root.right.left
-            while ptr:
-                ptr_prev = ptr
-                ptr = ptr.left
-            ptr_prev.left = root.left
-            return root.right
+        while len(queue) > 0:
+            level, node = queue.popleft()
+            if not node:
+                continue
 
-        return root.left or root.right
+            if level >= len(ans):
+                ans.append([])
+            ans[level].append(node.val)
+
+            queue.append((level + 1, node.left))
+            queue.append((level + 1, node.right))
+
+        return ans
