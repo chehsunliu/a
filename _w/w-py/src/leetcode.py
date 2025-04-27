@@ -5,8 +5,16 @@
 #         self.left = left
 #         self.right = right
 class Solution:
-    def maxDepth(self, root: Optional[TreeNode]) -> int:
-        if not root:
-            return 0
+    def diameterOfBinaryTree(self, root: Optional[TreeNode]) -> int:
+        _, ans = f(root)
+        return ans
 
-        return max(self.maxDepth(root.left), self.maxDepth(root.right)) + 1
+
+def f(node: TreeNode | None):
+    if not node:
+        return 0, 0
+
+    d1, a1 = f(node.left)
+    d2, a2 = f(node.right)
+
+    return max(d1, d2) + 1, max(a1, a2, d1 + d2)
