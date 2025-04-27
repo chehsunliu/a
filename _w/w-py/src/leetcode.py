@@ -1,20 +1,38 @@
 class Solution:
-    def pathExistenceQueries(self, n: int, nums: List[int], maxDiff: int, queries: List[List[int]]) -> List[bool]:
-        g = 0
+    def countCoveredBuildings(self, n: int, buildings: List[List[int]]) -> int:
+        """
+        1 <= x, y <= n
+        1 <= buildings.length <= 10^5
+        2 <= n <= 10^5
+        """
+        mx = {}
+        my = {}
 
-        groups = [0 for _ in nums]
-        for i in range(1, len(nums)):
-            assert nums[i] >= nums[i - 1]
-            if nums[i] - nums[i - 1] <= maxDiff:
-                groups[i] = groups[i - 1]
-            else:
-                g += 1
-                groups[i] = g
+        bx = sorted(buildings)
+        by = sorted(buildings, key=lambda b: (b[1], b[0]))
 
-        ans = []
-        for u, v in queries:
-            ans.append(groups[u] == groups[v])
+        for x, y in bx:
+            if x not in mx:
+                mx[x] = []
+            mx[x].append(y)
+
+        for x, y in by:
+            if y not in my:
+                my[y] = []
+            my[y].append(x)
+
+        ans = 0
+        for x, ys in mx.items():
+            for ii in range(1, len(ys) - 1):
+                y = ys[ii]
+                if y not in my:
+                    continue
+
+                xs = my[y]
+                i = bisect.bisect_left(xs, x)
+                j = bisect.bisect_right(xs, x)
+                if i != j and xs[i] != xs[0] and xs[i] != xs[-1]:
+                    ans += 1
+
         return ans
 
-# 1 2 3 4 6 9 10 11 15, maxDiff = 2
-# [1 2 3 4 6] [9 10 11] [15]©leetcode
