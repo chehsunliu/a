@@ -1,33 +1,17 @@
 # Definition for a binary tree node.
 # class TreeNode:
-#     def __init__(self, x):
-#         self.val = x
-#         self.left = None
-#         self.right = None
-
+#     def __init__(self, val=0, left=None, right=None):
+#         self.val = val
+#         self.left = left
+#         self.right = right
 class Solution:
-    def lowestCommonAncestor(self, root: 'TreeNode', p: 'TreeNode', q: 'TreeNode') -> 'TreeNode':
-        _, node = f(root, p, q)
-        return node
+    def insertIntoBST(self, root: Optional[TreeNode], val: int) -> Optional[TreeNode]:
+        if not root:
+            return TreeNode(val)
 
+        if val > root.val:
+            root.right = self.insertIntoBST(root.right, val)
+        else:
+            root.left = self.insertIntoBST(root.left, val)
 
-def f(node: "TreeNode", p: "TreeNode", q: "TreeNode"):
-    if not node:
-        return 0, None
-
-    count_l, node_l = f(node.left, p, q)
-    if count_l == 2:
-        return 2, node_l
-
-    count_r, node_r = f(node.right, p, q)
-    if count_r == 2:
-        return 2, node_r
-
-    if count_l == count_r == 1:
-        return 2, node
-
-    count = count_r + count_l + (id(node) == id(p) or id(node) == id(q))
-    if count == 2:
-        return 2, node
-    else:
-        return count, None
+        return root
