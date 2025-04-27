@@ -5,13 +5,22 @@
 #         self.left = left
 #         self.right = right
 class Solution:
-    def insertIntoBST(self, root: Optional[TreeNode], val: int) -> Optional[TreeNode]:
+    def deleteNode(self, root: Optional[TreeNode], key: int) -> Optional[TreeNode]:
         if not root:
-            return TreeNode(val)
+            return None
 
-        if val > root.val:
-            root.right = self.insertIntoBST(root.right, val)
-        else:
-            root.left = self.insertIntoBST(root.left, val)
+        if root.val != key:
+            root.left = self.deleteNode(root.left, key)
+            root.right = self.deleteNode(root.right, key)
+            return root
 
-        return root
+        if root.left and root.right:
+            ptr_prev = root.right
+            ptr = root.right.left
+            while ptr:
+                ptr_prev = ptr
+                ptr = ptr.left
+            ptr_prev.left = root.left
+            return root.right
+
+        return root.left or root.right
