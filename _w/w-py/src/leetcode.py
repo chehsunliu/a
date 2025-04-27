@@ -1,21 +1,31 @@
 class Solution:
-    def combine(self, n: int, k: int) -> List[List[int]]:
+    def letterCombinations(self, digits: str) -> List[str]:
+        if not digits:
+            return []
+
+        digit_to_alphas = {
+            "2": "abc",
+            "3": "def",
+            "4": "ghi",
+            "5": "jkl",
+            "6": "mno",
+            "7": "pqrs",
+            "8": "tuv",
+            "9": "wxyz",
+        }
         ans = []
 
-        def f(v: int, arr: list[int]):
-            nonlocal ans
+        def f(index: int, s: str):
+            nonlocal digit_to_alphas, ans
 
-            if len(arr) == k:
-                ans.append(arr[:])
+            if index >= len(digits):
+                ans.append(s)
                 return
 
-            if v > n:
-                return
+            for c in digit_to_alphas[digits[index]]:
+                s += c
+                f(index + 1, s)
+                s = s[:-1]
 
-            arr.append(v)
-            f(v + 1, arr)
-            arr.pop()
-            f(v + 1, arr)
-
-        f(1, [])
+        f(0, "")
         return ans
