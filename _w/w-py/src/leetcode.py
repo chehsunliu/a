@@ -5,11 +5,11 @@
 #         self.left = left
 #         self.right = right
 class Solution:
-    def levelOrder(self, root: Optional[TreeNode]) -> List[List[int]]:
+    def rightSideView(self, root: Optional[TreeNode]) -> List[int]:
         if not root:
             return []
 
-        ans = []
+        groups = []
         queue = deque()
         queue.append((0, root))
 
@@ -18,11 +18,11 @@ class Solution:
             if not node:
                 continue
 
-            if level >= len(ans):
-                ans.append([])
-            ans[level].append(node.val)
+            if level >= len(groups):
+                groups.append([])
+            groups[level].append(node.val)
 
             queue.append((level + 1, node.left))
             queue.append((level + 1, node.right))
 
-        return ans
+        return [vs[-1] for vs in groups]
