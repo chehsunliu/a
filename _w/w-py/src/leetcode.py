@@ -5,24 +5,17 @@
 #         self.left = left
 #         self.right = right
 class Solution:
-    def rightSideView(self, root: Optional[TreeNode]) -> List[int]:
-        if not root:
-            return []
+    def goodNodes(self, root: TreeNode) -> int:
+        ans = [0]
+        f(root, -10001, ans)
+        return ans[0]
 
-        groups = []
-        queue = deque()
-        queue.append((0, root))
 
-        while len(queue) > 0:
-            level, node = queue.popleft()
-            if not node:
-                continue
+def f(node: TreeNode | None, mx: int, ans: list[int]):
+    if not node:
+        return
 
-            if level >= len(groups):
-                groups.append([])
-            groups[level].append(node.val)
-
-            queue.append((level + 1, node.left))
-            queue.append((level + 1, node.right))
-
-        return [vs[-1] for vs in groups]
+    ans[0] += node.val >= mx
+    mx = max(mx, node.val)
+    f(node.left, mx, ans)
+    f(node.right, mx, ans)
