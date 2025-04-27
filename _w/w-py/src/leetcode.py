@@ -1,17 +1,18 @@
 class Solution:
-    def subsetXORSum(self, nums: List[int]) -> int:
-        ans = 0
+    def subsets(self, nums: List[int]) -> List[List[int]]:
+        ans = []
 
-        def f(index: int, v: int):
+        def f(index: int, arr: list[int]):
             nonlocal ans
 
             if index >= len(nums):
-                ans += v
+                ans.append(arr[:])
                 return
 
-            f(index + 1, v ^ nums[index])
-            f(index + 1, v)
+            arr.append(nums[index])
+            f(index + 1, arr)
+            arr.pop()
+            f(index + 1, arr)
 
-        f(0, 0)
-
+        f(0, [])
         return ans
