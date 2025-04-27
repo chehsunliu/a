@@ -1,25 +1,33 @@
 # Definition for a binary tree node.
 # class TreeNode:
-#     def __init__(self, val=0, left=None, right=None):
-#         self.val = val
-#         self.left = left
-#         self.right = right
+#     def __init__(self, x):
+#         self.val = x
+#         self.left = None
+#         self.right = None
+
 class Solution:
-    def isSubtree(self, root: Optional[TreeNode], subRoot: Optional[TreeNode]) -> bool:
-        ans = self.isSameTree(root, subRoot)
-        if root:
-            ans = ans or self.isSubtree(root.left, subRoot)
-            ans = ans or self.isSubtree(root.right, subRoot)
-        return ans
+    def lowestCommonAncestor(self, root: 'TreeNode', p: 'TreeNode', q: 'TreeNode') -> 'TreeNode':
+        _, node = f(root, p, q)
+        return node
 
-    def isSameTree(self, p: Optional[TreeNode], q: Optional[TreeNode]) -> bool:
-        if not p and not q:
-            return True
 
-        if not p or not q:
-            return False
+def f(node: "TreeNode", p: "TreeNode", q: "TreeNode"):
+    if not node:
+        return 0, None
 
-        if p.val != q.val:
-            return False
+    count_l, node_l = f(node.left, p, q)
+    if count_l == 2:
+        return 2, node_l
 
-        return self.isSameTree(p.left, q.left) and self.isSameTree(p.right, q.right)
+    count_r, node_r = f(node.right, p, q)
+    if count_r == 2:
+        return 2, node_r
+
+    if count_l == count_r == 1:
+        return 2, node
+
+    count = count_r + count_l + (id(node) == id(p) or id(node) == id(q))
+    if count == 2:
+        return 2, node
+    else:
+        return count, None
