@@ -1,22 +1,12 @@
-class KthLargest:
+class Solution:
+    def lastStoneWeight(self, stones: List[int]) -> int:
+        hs = [-w for w in stones]
+        heapq.heapify(hs)
 
-    def __init__(self, k: int, nums: List[int]):
-        heapq.heapify(nums)
-        for _ in range(len(nums) - k):
-            heapq.heappop(nums)
+        while len(hs) > 1:
+            w1 = -heapq.heappop(hs)
+            w2 = -heapq.heappop(hs)
+            if w1 != w2:
+                heapq.heappush(hs, -(w1 - w2))
 
-        self.nums = nums
-        self.k = k
-
-    def add(self, val: int) -> int:
-        if len(self.nums) < self.k:
-            heapq.heappush(self.nums, val)
-            return self.nums[0]
-
-        heapq.heappushpop(self.nums, val)
-        return self.nums[0]
-
-
-# Your KthLargest object will be instantiated and called as such:
-# obj = KthLargest(k, nums)
-# param_1 = obj.add(val)
+        return -hs[0] if len(hs) > 0 else 0
