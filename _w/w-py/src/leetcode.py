@@ -5,12 +5,11 @@ class Solution:
         l, r = 0, 0
         score = 0
         for r in range(len(nums)):
-            base_score = (score // (r - l)) if r > l else 0
-            score = (base_score + nums[r]) * (r - l + 1)
+            score += nums[r]
 
-            while score >= k:
+            while score  * (r - l + 1) >= k:
                 count += 1 + (r - 1 - l)
-                score = (score // (r - l + 1) - nums[l]) * (r - l)
+                score -= nums[l]
                 l += 1
 
         count += len(nums) - l + (len(nums) - l) * (len(nums) - l - 1) // 2
