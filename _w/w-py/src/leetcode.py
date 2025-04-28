@@ -1,12 +1,11 @@
 class Solution:
-    def majorityElement(self, nums: List[int]) -> List[int]:
-        counts = {}
-        for v in nums:
-            counts[v] = counts.get(v, 0) + 1
+    def countSubarrays(self, nums: List[int], k: int) -> int:
+        count = 0
 
-        ans = []
-        for v, count in counts.items():
-            if count > len(nums) // 3:
-                ans.append(v)
+        for i in range(len(nums)):
+            base_score = 0
+            for j in range(i, len(nums)):
+                base_score += nums[j]
+                count += base_score * (j - i + 1) < k
 
-        return ans
+        return count
