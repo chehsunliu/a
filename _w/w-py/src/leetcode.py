@@ -1,35 +1,19 @@
 class Solution:
-    def countSubarrays(self, nums: List[int], k: int) -> int:
-        count = 0
+    def maxProfit(self, prices: List[int]) -> int:
+        ans = 0
 
-        l, r = 0, 0
-        score = 0
-        for r in range(len(nums)):
-            score += nums[r]
+        def f(day_buy: int, profit: int):
+            nonlocal ans
 
-            while score  * (r - l + 1) >= k:
-                count += 1 + (r - 1 - l)
-                score -= nums[l]
-                l += 1
+            for day_sell in range(day_buy + 1, len(prices)):
+                if prices[day_buy] >= prices[day_sell]:
+                    continue
 
-        count += len(nums) - l + (len(nums) - l) * (len(nums) - l - 1) // 2
+                ans = max(ans, profit + prices[day_sell] - prices[day_buy])
+                for next_day_buy in range(day_sell + 1, len(prices)):
+                    f(next_day_buy, profit + prices[day_sell] - prices[day_buy])
 
-        return count
+        for day_buy in range(len(prices)):
+            f(day_buy, 0)
 
-# 0 1 2 3 4
-# 2 1 4 3 5 | k = 22
-# ^         = 2
-# ^ ^       = 6
-# ^ ^ ^     = 21
-# ^ ^ ^ ^   = 40 x -> [0,1-2] -> 1 + 2
-#   ^ ^ ^   = 24 x -> [1,2]   -> 1 + 1
-#     ^ ^   = 14
-#     ^ ^ ^ = 36 x -> [2,3]   -> 1 + 1
-#       ^ ^ = 16 - -> [3,4]   -> 1 + 1
-#         ^ = 5  - -> [4]     -> 1
-
-# 5 6 7 8
-# ^ ^ ^ ^ 1 + (9 - 5 - 1)
-#   ^ ^ ^
-#     ^ ^
-#       ^
+        return ans
