@@ -13,9 +13,7 @@ class Solution:
                 score = (score // (r - l + 1) - nums[l]) * (r - l)
                 l += 1
 
-        while l < len(nums):
-            count += 1 + (len(nums) - l - 1)
-            l += 1
+        count += len(nums) - l + (len(nums) - l) * (len(nums) - l - 1) // 2
 
         return count
 
