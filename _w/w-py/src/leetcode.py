@@ -1,10 +1,33 @@
+from typing import NamedTuple
+
+
+class Stock(NamedTuple):
+    cost: int
+    profit: int
+
+
 class Solution:
-    def isAlienSorted(self, words: List[str], order: str) -> bool:
-        alphas = "abcdefghijklmnopqrstuvwxyz"
-        m = {a: b for a, b in zip(order, alphas)}
+    def maximumProfit(self, present: List[int], future: List[int], budget: int) -> int:
+        stocks = [Stock(cost=p, profit=f - p) for p, f in zip(present, future) if f > p]
+        stocks = sorted(stocks, key=lambda stock: stock.cost)
 
-        def f(s: str) -> str:
-            return "".join([m[c] for c in s])
+        ans = 0
 
-        words2 = sorted(words, key=lambda s: f(s))
-        return words == words2
+        def f(index: int, cost: int, profit: int):
+            nonlocal ans, stocks
+
+            if cost <= budget:
+                ans = max(ans, profit)
+            else:
+                return
+
+            if index >= len(stocks):
+                return
+
+
+            stock = stocks[index]
+            f(index + 1, cost + stock.cost, profit + stock.profit)
+            f(index + 1, cost, profit)
+
+        f(0, 0, 0)
+        return ans
