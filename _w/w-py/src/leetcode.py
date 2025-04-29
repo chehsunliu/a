@@ -1,21 +1,10 @@
 class Solution:
-    def maxProfit(self, prices: List[int]) -> int:
-        if len(prices) < 2:
-            return 0
+    def isAlienSorted(self, words: List[str], order: str) -> bool:
+        alphas = "abcdefghijklmnopqrstuvwxyz"
+        m = {a: b for a, b in zip(order, alphas)}
 
-        profit = 0
+        def f(s: str) -> str:
+            return "".join([m[c] for c in s])
 
-        l = 0
-        while l < len(prices):
-            found = False
-            for r in range(l + 1, len(prices)):
-                if prices[r] < prices[r - 1]:
-                    profit += prices[r - 1] - prices[l]
-                    l = r
-                    found = True
-                    break
-            if not found:
-                profit += prices[-1] - prices[l]
-                break
-
-        return profit
+        words2 = sorted(words, key=lambda s: f(s))
+        return words == words2
