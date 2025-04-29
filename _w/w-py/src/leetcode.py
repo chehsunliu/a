@@ -1,17 +1,20 @@
 class Solution:
-    def maxProfit(self, prices: List[int]) -> int:
-        def f(day_buy: int):
-            max_profit = 0
+    def countSubarrays(self, nums: List[int], k: int) -> int:
+        maximum = max(nums)
+        ans, count = 0, 0
 
-            for day_sell in range(day_buy + 1, len(prices)):
-                if prices[day_buy] >= prices[day_sell]:
-                    continue
+        l = 0
+        for r in range(len(nums)):
+            count += nums[r] == maximum
+            if count < k:
+                continue
 
-                profit = prices[day_sell] - prices[day_buy]
-                max_profit = max(max_profit, profit)
-                for next_day_buy in range(day_sell + 1, len(prices)):
-                    max_profit = max(max_profit, profit + f(next_day_buy))
+            while count == k:
+                ans += len(nums) - r
+                count -= nums[l] == maximum
+                l += 1
 
-            return max_profit
+        return ans
 
-        return max([f(day_buy) for day_buy in range(len(prices))])
+
+# 1 3 2 3 3 1 2
