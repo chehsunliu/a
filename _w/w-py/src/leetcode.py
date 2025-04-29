@@ -1,20 +1,21 @@
 class Solution:
-    def countSubarrays(self, nums: List[int], k: int) -> int:
-        maximum = max(nums)
-        ans, count = 0, 0
+    def maxProfit(self, prices: List[int]) -> int:
+        if len(prices) < 2:
+            return 0
+
+        profit = 0
 
         l = 0
-        for r in range(len(nums)):
-            count += nums[r] == maximum
-            if count < k:
-                continue
+        while l < len(prices):
+            found = False
+            for r in range(l + 1, len(prices)):
+                if prices[r] < prices[r - 1]:
+                    profit += prices[r - 1] - prices[l]
+                    l = r
+                    found = True
+                    break
+            if not found:
+                profit += prices[-1] - prices[l]
+                break
 
-            while count == k:
-                ans += len(nums) - r
-                count -= nums[l] == maximum
-                l += 1
-
-        return ans
-
-
-# 1 3 2 3 3 1 2
+        return profit
