@@ -1,17 +1,15 @@
 class Solution:
-    def canPlaceFlowers(self, flowerbed: List[int], n: int) -> bool:
-        count = 0
-        for i in range(len(flowerbed)):
-            if flowerbed[i] == 1:
+    def reverseVowels(self, s: str) -> str:
+        vowels = set([c for c in "aeiouAEIOU"])
+        s1 = [c for c in s]
+        s2 = [c for c in s if c in vowels]
+        i = 0
+        while len(s2) > 0:
+            if s1[i] not in vowels:
+                i += 1
                 continue
 
-            if i > 0 and flowerbed[i - 1] == 1:
-                continue
+            s1[i] = s2.pop()
+            i += 1
 
-            if i < len(flowerbed) - 1 and flowerbed[i + 1]:
-                continue
-
-            flowerbed[i] = 1
-            count += 1
-
-        return count >= n
+        return "".join(s1)
