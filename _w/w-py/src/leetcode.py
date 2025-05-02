@@ -1,15 +1,21 @@
 class Solution:
-    def increasingTriplet(self, nums: List[int]) -> bool:
-        min_arr = [sys.maxsize] * len(nums)
-        for i in range(1, len(nums)):
-            min_arr[i] = min(min_arr[i - 1], nums[i - 1])
+    def compress(self, chars: List[str]) -> int:
+        i = 0
+        l, r = 0, 1
+        while r < len(chars):
+            if chars[l] == chars[r]:
+                r += 1
+                continue
 
-        max_arr = [-sys.maxsize] * len(nums)
-        for i in range(len(nums) - 2, -1, -1):
-            max_arr[i] = max(max_arr[i + 1], nums[i + 1])
+            count = r - l
+            s = chars[l] + str(count) if count > 1 else chars[l]
+            chars[i:i + len(s)] = [c for c in s]
+            i += len(s)
+            l = r
+            r += 1
 
-        for i in range(1, len(nums) - 1):
-            if min_arr[i] < nums[i] < max_arr[i]:
-                return True
-
-        return False
+        count = r - l
+        s = chars[l] + str(count) if count > 1 else chars[l]
+        chars[i:i + len(s)] = [c for c in s]
+        i += len(s)
+        return i
