@@ -1,4 +1,17 @@
 class Solution:
-    def kidsWithCandies(self, candies: List[int], extraCandies: int) -> List[bool]:
-        mx = max(candies)
-        return [c + extraCandies >= mx for c in candies]
+    def canPlaceFlowers(self, flowerbed: List[int], n: int) -> bool:
+        count = 0
+        for i in range(len(flowerbed)):
+            if flowerbed[i] == 1:
+                continue
+
+            if i > 0 and flowerbed[i - 1] == 1:
+                continue
+
+            if i < len(flowerbed) - 1 and flowerbed[i + 1]:
+                continue
+
+            flowerbed[i] = 1
+            count += 1
+
+        return count >= n
