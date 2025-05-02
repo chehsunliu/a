@@ -1,30 +1,19 @@
 class Solution:
-    def pushDominoes(self, dominoes: str) -> str:
-        l, r = 0, 1
-        ans = [c for c in dominoes]
+    def gcdOfStrings(self, str1: str, str2: str) -> str:
+        if len(str2) > len(str1):
+            str1, str2 = str2, str1
 
-        while l < len(dominoes) and r < len(dominoes):
-            if dominoes[r] == ".":
-                r += 1
+        ans = ""
+
+        for j in range(len(str2)):
+            s = str2[:j + 1]
+
+            if len(str1) % len(s) != 0 or len(str2) % len(s) != 0:
                 continue
 
-            if dominoes[l] == dominoes[r] or (dominoes[l] == "." and dominoes[r] == "L"):
-                ans[l:r] = [dominoes[r]] * (r - l)
+            if str1 != s * (len(str1) // len(s)) or str2 != s * (len(str2) // len(s)):
+                continue
 
-            elif dominoes[l] == "R" and dominoes[r] == "L":
-                i, j = l + 1, r - 1
-                while i < j:
-                    ans[i], ans[j] = dominoes[l], dominoes[r]
-                    i += 1
-                    j -= 1
+            ans = s
 
-            else:
-                pass
-
-            l = r
-            r += 1
-
-        if dominoes[l] == "R":
-            ans[l:] = ["R"] * (len(dominoes) - l)
-
-        return "".join(ans)
+        return ans
