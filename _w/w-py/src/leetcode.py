@@ -5,20 +5,33 @@
 #         self.left = left
 #         self.right = right
 class Solution:
-    def leafSimilar(self, root1: Optional[TreeNode], root2: Optional[TreeNode]) -> bool:
-        r1, r2 = [], []
-        f(root1, r1)
-        f(root2, r2)
-        return r1 == r2
+    def pathSum(self, root: Optional[TreeNode], targetSum: int) -> int:
+        ps = []
+        counts = {}
+        ans = 0
 
+        def f(node: TreeNode | None):
+            nonlocal ps, ans
 
-def f(node: TreeNode | None, result: list[int]):
-    if not node:
-        return
+            if not node:
+                return
 
-    if not node.left and not node.right:
-        result.append(node.val)
-        return
+            v = node.val + (ps[-1] if ps else 0)
+            if v - targetSum in counts:
+                ans += counts[v - targetSum]
+            if v == targetSum:
+                ans += 1
 
-    f(node.left, result)
-    f(node.right, result)
+            ps.append(v)
+            counts[v] = counts.get(v, 0) + 1
+
+            f(node.left)
+            f(node.right)
+
+            ps.pop()
+            counts[v] -= 1
+            if counts[v] == 0:
+                del counts[v]
+
+        f(root)
+        return ans
