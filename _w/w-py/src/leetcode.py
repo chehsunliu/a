@@ -5,11 +5,27 @@
 #         self.left = left
 #         self.right = right
 class Solution:
-    def searchBST(self, root: Optional[TreeNode], val: int) -> Optional[TreeNode]:
-        if not root:
-            return None
+    def longestZigZag(self, root: Optional[TreeNode]) -> int:
+        ans = 0
+        def f(node: TreeNode | None, from_root: bool, is_left: bool, count: int):
+            nonlocal ans
 
-        if root.val == val:
-            return root
+            if not node:
+                ans = max(ans, count)
+                return
 
-        return self.searchBST(root.left, val) or self.searchBST(root.right, val)
+            if from_root:
+                f(node.left, False, True, 1)
+                f(node.right, False, False, 1)
+                return
+
+            if is_left:
+                f(node.left, False, True, 1)
+                f(node.right, False, False, count + 1)
+
+            else:
+                f(node.left, False, True, count + 1)
+                f(node.right, False, False, 1)
+
+        f(root, True, True, 0)
+        return ans - 1
