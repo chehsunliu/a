@@ -1,15 +1,7 @@
 class Solution:
-    def pivotIndex(self, nums: List[int]) -> int:
-        l_sums = [0] * len(nums)
-        r_sums = [0] * len(nums)
-
-        for i in range(1, len(nums)):
-            l_sums[i] = l_sums[i - 1] + nums[i - 1]
-        for i in range(len(nums) - 2, -1, -1):
-            r_sums[i] = r_sums[i + 1] + nums[i + 1]
-
-        for i in range(len(nums)):
-            if l_sums[i] == r_sums[i]:
-                return i
-
-        return -1
+    def findDifference(self, nums1: List[int], nums2: List[int]) -> List[List[int]]:
+        s1, s2 = set(nums1), set(nums2)
+        return [
+            [v for v in s1 if v not in nums2],
+            [v for v in s2 if v not in nums1],
+        ]
