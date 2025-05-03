@@ -1,18 +1,25 @@
 class Solution:
-    def canVisitAllRooms(self, rooms: List[List[int]]) -> bool:
-        n = len(rooms)
-        visited = [False for _ in range(n)]
+    def findCircleNum(self, isConnected: List[List[int]]) -> int:
+        n = len(isConnected)
+        marks = [None for _ in range(n)]
 
-        queue = deque()
-        queue.append(0)
-
-        while queue:
-            i = queue.popleft()
-            if visited[i]:
+        count = 0
+        for i in range(n):
+            if marks[i] is not None:
                 continue
 
-            visited[i] = True
-            for j in rooms[i]:
-                queue.append(j)
+            count += 1
+            queue = deque()
+            queue.append(i)
 
-        return all(visited)
+            while queue:
+                j = queue.popleft()
+                if marks[j] is not None:
+                    continue
+
+                marks[j] = count
+                for k in range(n):
+                    if isConnected[j][k]:
+                        queue.append(k)
+
+        return count
