@@ -1,7 +1,11 @@
 class Solution:
-    def findDifference(self, nums1: List[int], nums2: List[int]) -> List[List[int]]:
-        s1, s2 = set(nums1), set(nums2)
-        return [
-            [v for v in s1 if v not in nums2],
-            [v for v in s2 if v not in nums1],
-        ]
+    def uniqueOccurrences(self, arr: List[int]) -> bool:
+        counts = {}
+        for v in arr:
+            counts[v] = counts.get(v, 0) + 1
+
+        counts2 = {}
+        for v in counts.values():
+            counts2[v] = counts2.get(v, 0) + 1
+
+        return len([v for v in counts2.values() if v > 1]) == 0
