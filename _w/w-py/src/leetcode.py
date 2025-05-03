@@ -1,20 +1,22 @@
 class Solution:
-    def closeStrings(self, word1: str, word2: str) -> bool:
-        counts1, counts2 = {}, {}
+    def equalPairs(self, grid: List[List[int]]) -> int:
+        ssr = {}
+        for row in grid:
+            s = ",".join([str(v) for v in row])
+            ssr[s] = ssr.get(s, 0) + 1
 
-        for c in word1:
-            counts1[c] = counts1.get(c, 0) + 1
-        for c in word2:
-            counts2[c] = counts2.get(c, 0) + 1
+        ssc = {}
+        for j in range(len(grid)):
+            s = ",".join([str(grid[i][j]) for i in range(len(grid))])
+            ssc[s] = ssc.get(s, 0) + 1
 
-        if set(counts1.keys()) != set(counts2.keys()):
-            return False
+        count = 0
 
-        return sorted(counts1.values()) == sorted(counts2.values())
+        for k, v1 in ssr.items():
+            if k not in ssc:
+                continue
 
-        # aacabb
-        # bbcbaa
-        # abbcba
+            v2 = ssc[k]
+            count += v1 * v2
 
-        # a:3 b:2 c:1
-        # a:2 b:3 c:1
+        return count
