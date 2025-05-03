@@ -1,10 +1,19 @@
 class Solution:
-    def maxVowels(self, s: str, k: int) -> int:
-        ans = v = 0
-        vowels = {"a", "e", "i", "o", "u"}
-        for i in range(len(s)):
-            v += s[i] in vowels
-            if i >= k:
-                v -= s[i - k] in vowels
-            ans = max(ans, v)
-        return ans
+    def longestOnes(self, nums: List[int], k: int) -> int:
+        max_count, count = 0, 0
+        l, r = 0, 0
+        zeros = 0
+
+        while r < len(nums):
+            if nums[r] == 1 or zeros < k:
+                zeros += nums[r] == 0
+                count += 1
+                max_count = max(max_count, count)
+                r += 1
+                continue
+
+            count -= 1
+            zeros -= nums[l] == 0
+            l += 1
+
+        return max_count
