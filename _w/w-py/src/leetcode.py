@@ -4,23 +4,25 @@
 #         self.val = val
 #         self.next = next
 class Solution:
-    def deleteMiddle(self, head: Optional[ListNode]) -> Optional[ListNode]:
-        dummy = ListNode(next=head)
-        ptr1 = ptr2 = dummy
-        ptr1_prev = None
+    def oddEvenList(self, head: Optional[ListNode]) -> Optional[ListNode]:
+        if not head:
+            return None
 
-        while True:
-            if not ptr2:
+        odds = ptr1 = head
+        evens = ptr2 = head.next
+
+        while ptr1 and ptr2:
+            ptr1_next = ptr2.next
+            if ptr1_next is None:
+                ptr1.next = None
                 break
-            ptr2 = ptr2.next
+            ptr2_next = ptr1_next.next
 
-            ptr1_prev = ptr1
+            ptr1.next = ptr1_next
+            ptr2.next = ptr2_next
+
             ptr1 = ptr1.next
-
-            if not ptr2:
-                break
             ptr2 = ptr2.next
 
-        ptr1_prev.next = ptr1.next
-
-        return dummy.next
+        ptr1.next = evens
+        return odds
