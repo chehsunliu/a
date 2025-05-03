@@ -1,30 +1,39 @@
 class Solution:
-    def minReorder(self, n: int, connections: List[List[int]]) -> int:
-        mp1, mp2 = {}, {}
-        for n1, n2 in connections:
-            mp1[n1] = mp1.get(n1, []) + [n2]
-            mp2[n2] = mp2.get(n2, []) + [n1]
+    def calcEquation(self, equations: List[List[str]], values: List[float], queries: List[List[str]]) -> List[float]:
+        v_lookup = {}
+        for eq, v in zip(equations, values):
+            n1, n2 = eq
+            v_lookup[(n1, n2)] = v
+            v_lookup[(n2, n1)] = 1 / v
 
-        count = 0
-        visited = [False for _ in range(n)]
-        queue = deque()
-        queue.append(0)
+        d_lookup = {}
+        for n1, n2 in equations:
+            d_lookup[n1] = d_lookup.get(n1, []) + [n2]
+            d_lookup[n2] = d_lookup.get(n2, []) + [n1]
 
-        while queue:
-            i = queue.popleft()
-            visited[i] = True
+        def f(s_src: str, s_dst: str) -> float:
+            nonlocal v_lookup, d_lookup
 
-            if i in mp1:
-                for j in mp1[i]:
-                    if visited[j]:
-                        continue
-                    queue.append(j)
-                    count += 1
+            if s_src not in d_lookup or s_dst not in d_lookup:
+                return -1.0
 
-            if i in mp2:
-                for j in mp2[i]:
-                    if visited[j]:
-                        continue
-                    queue.append(j)
+            visited = set()
+            queue = deque()
+            queue.append((s_src, 1))
 
-        return count
+            while queue:
+                s, v = queue.popleft()
+                if s in visited:
+                    continue
+
+                visited.add(s)
+                if s == s_dst:
+                    return v
+
+                for s_next in d_lookup.get(s, []):
+                    factor = v_lookup[(s, s_next)]
+                    queue.append((s_next, v * factor))
+
+            return -1.0
+
+        return [f(s_src, s_dst) for s_src, s_dst in queries]
