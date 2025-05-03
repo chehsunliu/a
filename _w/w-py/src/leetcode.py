@@ -1,25 +1,30 @@
 class Solution:
-    def findCircleNum(self, isConnected: List[List[int]]) -> int:
-        n = len(isConnected)
-        marks = [None for _ in range(n)]
+    def minReorder(self, n: int, connections: List[List[int]]) -> int:
+        mp1, mp2 = {}, {}
+        for n1, n2 in connections:
+            mp1[n1] = mp1.get(n1, []) + [n2]
+            mp2[n2] = mp2.get(n2, []) + [n1]
 
         count = 0
-        for i in range(n):
-            if marks[i] is not None:
-                continue
+        visited = [False for _ in range(n)]
+        queue = deque()
+        queue.append(0)
 
-            count += 1
-            queue = deque()
-            queue.append(i)
+        while queue:
+            i = queue.popleft()
+            visited[i] = True
 
-            while queue:
-                j = queue.popleft()
-                if marks[j] is not None:
-                    continue
+            if i in mp1:
+                for j in mp1[i]:
+                    if visited[j]:
+                        continue
+                    queue.append(j)
+                    count += 1
 
-                marks[j] = count
-                for k in range(n):
-                    if isConnected[j][k]:
-                        queue.append(k)
+            if i in mp2:
+                for j in mp2[i]:
+                    if visited[j]:
+                        continue
+                    queue.append(j)
 
         return count
