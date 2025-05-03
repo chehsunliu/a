@@ -1,8 +1,10 @@
 class Solution:
-    def findMaxAverage(self, nums: List[int], k: int) -> float:
-        ans = v = sum(nums[:k])
-        for i in range(k, len(nums)):
-            v = v + nums[i] - nums[i - k]
+    def maxVowels(self, s: str, k: int) -> int:
+        ans = v = 0
+        vowels = {"a", "e", "i", "o", "u"}
+        for i in range(len(s)):
+            v += s[i] in vowels
+            if i >= k:
+                v -= s[i - k] in vowels
             ans = max(ans, v)
-
-        return ans / k
+        return ans
