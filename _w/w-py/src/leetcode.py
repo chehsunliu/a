@@ -5,27 +5,41 @@
 #         self.left = left
 #         self.right = right
 class Solution:
-    def longestZigZag(self, root: Optional[TreeNode]) -> int:
-        ans = 0
-        def f(node: TreeNode | None, from_root: bool, is_left: bool, count: int):
-            nonlocal ans
+    def maxLevelSum(self, root: Optional[TreeNode]) -> int:
+        ans, current_level = 1, 1
+        max_sum, current_sum = root.val, 0
 
+        queue = deque()
+        queue.append((current_level, root))
+
+        while queue:
+            level, node = queue.popleft()
             if not node:
-                ans = max(ans, count)
-                return
+                continue
 
-            if from_root:
-                f(node.left, False, True, 1)
-                f(node.right, False, False, 1)
-                return
-
-            if is_left:
-                f(node.left, False, True, 1)
-                f(node.right, False, False, count + 1)
-
+            if level == current_level:
+                current_sum += node.val
             else:
-                f(node.left, False, True, count + 1)
-                f(node.right, False, False, 1)
+                if current_sum > max_sum:
+                    max_sum = current_sum
+                    ans = current_level
+                current_level = level
+                current_sum = node.val
 
-        f(root, True, True, 0)
-        return ans - 1
+            queue.append((level + 1, node.left))
+            queue.append((level + 1, node.right))
+
+        if current_sum > max_sum:
+            max_sum = current_sum
+            ans = current_level
+
+        return ans
+
+#                 989
+#           x          10250
+#    98693    -89388   x   x
+# x    32127
+
+#     -100
+#   -200   -300
+# -20  -5   -10 x
