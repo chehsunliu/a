@@ -1,37 +1,38 @@
 # Definition for a binary tree node.
 # class TreeNode:
-#     def __init__(self, val=0, left=None, right=None):
-#         self.val = val
-#         self.left = left
-#         self.right = right
+#     def __init__(self, x):
+#         self.val = x
+#         self.left = None
+#         self.right = None
+
 class Solution:
-    def pathSum(self, root: Optional[TreeNode], targetSum: int) -> int:
-        ps = []
-        counts = {}
-        ans = 0
+    def lowestCommonAncestor(self, root: 'TreeNode', p: 'TreeNode', q: 'TreeNode') -> 'TreeNode':
+        def f(node: TreeNode | None, target: TreeNode, ps) -> bool:
+            if node is None:
+                return False
 
-        def f(node: TreeNode | None):
-            nonlocal ps, ans
+            ps.append(node)
 
-            if not node:
-                return
-
-            v = node.val + (ps[-1] if ps else 0)
-            if v - targetSum in counts:
-                ans += counts[v - targetSum]
-            if v == targetSum:
-                ans += 1
-
-            ps.append(v)
-            counts[v] = counts.get(v, 0) + 1
-
-            f(node.left)
-            f(node.right)
-
+            if node == target:
+                return True
+            if f(node.left, target, ps):
+                return True
+            if f(node.right, target, ps):
+                return True
             ps.pop()
-            counts[v] -= 1
-            if counts[v] == 0:
-                del counts[v]
+            return False
 
-        f(root)
-        return ans
+        ps1, ps2 = deque(), deque()
+        assert f(root, p, ps1)
+        assert f(root, q, ps2)
+
+        n = None
+        while ps1 and ps2:
+            n1 = ps1.popleft()
+            n2 = ps2.popleft()
+            if n1 != n2:
+                break
+
+            n = n1
+
+        return n
