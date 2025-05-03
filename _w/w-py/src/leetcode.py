@@ -1,22 +1,14 @@
-class Solution:
-    def asteroidCollision(self, asteroids: List[int]) -> List[int]:
-        stack = []
-        for w in asteroids:
-            if len(stack) == 0 or stack[-1] < 0 or w > 0:
-                stack.append(w)
-                continue
+class RecentCounter:
+    def __init__(self):
+        self._q = deque()
 
-            while True:
-                if len(stack) == 0 or stack[-1] < 0:
-                    stack.append(w)
-                    break
+    def ping(self, t: int) -> int:
+        self._q.append(t)
+        while self._q[0] < t - 3000:
+            self._q.popleft()
+        return len(self._q)
 
-                if stack[-1] > -w:
-                    break
 
-                if stack[-1] == -w:
-                    stack.pop()
-                    break
-
-                stack.pop()
-        return stack
+# Your RecentCounter object will be instantiated and called as such:
+# obj = RecentCounter()
+# param_1 = obj.ping(t)
