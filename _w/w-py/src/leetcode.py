@@ -1,39 +1,26 @@
 class Solution:
-    def calcEquation(self, equations: List[List[str]], values: List[float], queries: List[List[str]]) -> List[float]:
-        v_lookup = {}
-        for eq, v in zip(equations, values):
-            n1, n2 = eq
-            v_lookup[(n1, n2)] = v
-            v_lookup[(n2, n1)] = 1 / v
+    def nearestExit(self, maze: List[List[str]], entrance: List[int]) -> int:
+        visited = set()
+        rows, cols = len(maze), len(maze[0])
+        r0, c0 = entrance
 
-        d_lookup = {}
-        for n1, n2 in equations:
-            d_lookup[n1] = d_lookup.get(n1, []) + [n2]
-            d_lookup[n2] = d_lookup.get(n2, []) + [n1]
+        queue = deque()
+        queue.append((r0, c0, 0))
 
-        def f(s_src: str, s_dst: str) -> float:
-            nonlocal v_lookup, d_lookup
+        while queue:
+            r, c, d = queue.popleft()
+            if r < 0 or c < 0 or r >= rows or c >= cols:
+                if d > 1:
+                    return d - 1
+                continue
 
-            if s_src not in d_lookup or s_dst not in d_lookup:
-                return -1.0
+            if maze[r][c] == "+" or (r, c) in visited:
+                continue
 
-            visited = set()
-            queue = deque()
-            queue.append((s_src, 1))
+            visited.add((r, c))
+            queue.append((r + 1, c, d + 1))
+            queue.append((r, c + 1, d + 1))
+            queue.append((r - 1, c, d + 1))
+            queue.append((r, c - 1, d + 1))
 
-            while queue:
-                s, v = queue.popleft()
-                if s in visited:
-                    continue
-
-                visited.add(s)
-                if s == s_dst:
-                    return v
-
-                for s_next in d_lookup.get(s, []):
-                    factor = v_lookup[(s, s_next)]
-                    queue.append((s_next, v * factor))
-
-            return -1.0
-
-        return [f(s_src, s_dst) for s_src, s_dst in queries]
+        return -1
