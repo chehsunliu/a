@@ -4,25 +4,18 @@
 #         self.val = val
 #         self.next = next
 class Solution:
-    def oddEvenList(self, head: Optional[ListNode]) -> Optional[ListNode]:
-        if not head:
-            return None
+    def pairSum(self, head: Optional[ListNode]) -> int:
+        ans = 0
 
-        odds = ptr1 = head
-        evens = ptr2 = head.next
+        def f(node: ListNode | None):
+            nonlocal ans
 
-        while ptr1 and ptr2:
-            ptr1_next = ptr2.next
-            if ptr1_next is None:
-                ptr1.next = None
-                break
-            ptr2_next = ptr1_next.next
+            if node is None:
+                return head
 
-            ptr1.next = ptr1_next
-            ptr2.next = ptr2_next
+            pair_node = f(node.next)
+            ans = max(ans, pair_node.val + node.val)
+            return pair_node.next
 
-            ptr1 = ptr1.next
-            ptr2 = ptr2.next
-
-        ptr1.next = evens
-        return odds
+        f(head)
+        return ans
