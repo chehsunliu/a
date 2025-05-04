@@ -1,66 +1,41 @@
-# 3 0
-# 2 1
-
 class Solution:
-    def specialGrid(self, N: int) -> List[List[int]]:
-        m = pow(2, N)
-        if m == 1:
-            return [[0]]
+    def orangesRotting(self, grid: List[List[int]]) -> int:
+        days_all = {}
 
-        grid = []
-        for _ in range(m):
-            grid.append([0] * m)
+        def f(r0: int, c0: int):
+            nonlocal days_all
 
-        # 0 - 2^6
-        # 0 | 0 3 12 15   48 51 60 63
-        # 1 | 1 2 13 14   49 50 61 62
-        #   | 4 7 8 11    52 55 56 59
-        # 2 | 5 6 9 10    53 54 57 58
-        #   | 16 19 28 31 32 35 44 47
-        #   | 17 18 29 30 33 34 45 46
-        #   | 20 23 24 27 36 39 40 43
-        # 3 | 21 22 25 26 37 38 41 42
+            queue = deque()
+            queue.append((r0, c0, 0))
 
-        def f(m: int, r: int, c: int, v: int):
-            nonlocal grid
+            while queue:
+                r, c, days = queue.popleft()
+                if r < 0 or c < 0 or r >= len(grid) or c >= len(grid[0]):
+                    continue
+                if grid[r][c] == 0:
+                    continue
+                if (r, c) in days_all and days_all[(r, c)] < days:
+                    continue
+                days_all[(r, c)] = days
 
-            if m == 1:
-                grid[r][c] = v
-                return
+                queue.append((r + 1, c, days + 1))
+                queue.append((r, c + 1, days + 1))
+                queue.append((r - 1, c, days + 1))
+                queue.append((r, c - 1, days + 1))
 
-            offset = m * m // 4
-            f(m // 2, r, c, v)
-            f(m // 2, r + m // 2, c, v + offset)
-            f(m // 2, r, c + m // 2, v + 3 * offset)
-            f(m // 2, r + m // 2, c + m // 2, v + 2 * offset)
-
-        f(pow(2, N), 0, 0, 0)
-
-        todo: mirror
         for i in range(len(grid)):
-            grid[i] = list(reversed(grid[i]))
+            for j in range(len(grid[0])):
+                if grid[i][j] == 2:
+                    f(i, j)
 
-        # debug_grid(grid)
-        return grid
+        ans = 0
+        for i in range(len(grid)):
+            for j in range(len(grid[0])):
+                if grid[i][j] != 1:
+                    continue
 
+                if (i, j) not in days_all:
+                    return -1
 
-def debug_grid(grid: list[list[int]]):
-    for i in range(len(grid)):
-        print("".join(["%4d" % v for v in grid[i]]))
-
-# 0 - 2^6
-# 0 | 0 3 12 15   48 51 60 63
-# 1 | 1 2 13 14   49 50 61 62
-#   | 4 7 8 11    52 55 56 59
-# 2 | 5 6 9 10    53 54 57 58
-#   | 16 19 28 31 32 35 44 47
-#   | 17 18 29 30 33 34 45 46
-#   | 20 23 24 27 36 39 40 43
-# 3 | 21 22 25 26 37 38 41 42
-
-# 2 > 0 4 8 12   > 2^2 * 2^2 // 4
-# 3 > 0 16 32 48 > 2^3 * 2^3 // 4
-#  0  1  4  5
-#  2  3  6  7
-#  8  9 12 13
-# 10 11 14 15
+                ans = max(ans, days_all[(i, j)])
+        return ans
