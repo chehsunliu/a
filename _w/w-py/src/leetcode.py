@@ -1,20 +1,27 @@
 class Solution:
     def maxScore(self, nums1: List[int], nums2: List[int], k: int) -> int:
+        nums = sorted(zip(nums1, nums2), key=lambda x: -x[1])
         ans = 0
-        def f(index: int, count: int, v1: int, mins: list[int]):
-            nonlocal ans
 
-            if count == k:
-                ans = max(ans, v1 * mins[-1])
-                return
-            if index >= len(nums1):
-                return
+        acc = 0
+        hs = []
+        for v1, v2 in nums:
+            acc += v1
+            heapq.heappush(hs, v1)
 
-            mins.append(min(mins[-1], nums2[index]) if mins else nums2[index])
-            f(index + 1, count + 1, v1 + nums1[index], mins)
-            if mins:
-                mins.pop()
-            f(index + 1, count,     v1,                mins)
+            if len(hs) < k:
+                continue
 
-        f(0, 0, 0, [])
+            if len(hs) > k:
+                v = heapq.heappop(hs)
+                acc -= v
+
+            ans = max(ans, acc * v2)
+
         return ans
+
+# 1 3 3 2
+# 2 1 3 4
+
+# 2 3 1 3
+# 4 3 2 1
