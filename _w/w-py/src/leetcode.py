@@ -1,28 +1,20 @@
-class SmallestInfiniteSet:
+class Solution:
+    def maxScore(self, nums1: List[int], nums2: List[int], k: int) -> int:
+        ans = 0
+        def f(index: int, count: int, v1: int, mins: list[int]):
+            nonlocal ans
 
-    def __init__(self):
-        self.removed_count = 0
-        self.removed = set()
-        self.backs = []
+            if count == k:
+                ans = max(ans, v1 * mins[-1])
+                return
+            if index >= len(nums1):
+                return
 
-    def popSmallest(self) -> int:
-        if len(self.backs) > 0:
-            v = heapq.heappop(self.backs)
-            self.removed.add(v)
-            return v
+            mins.append(min(mins[-1], nums2[index]) if mins else nums2[index])
+            f(index + 1, count + 1, v1 + nums1[index], mins)
+            if mins:
+                mins.pop()
+            f(index + 1, count,     v1,                mins)
 
-        self.removed_count += 1
-        self.removed.add(self.removed_count)
-        return self.removed_count
-
-    def addBack(self, num: int) -> None:
-        if num not in self.removed:
-            return
-
-        self.removed.remove(num)
-        heapq.heappush(self.backs, num)
-
-# Your SmallestInfiniteSet object will be instantiated and called as such:
-# obj = SmallestInfiniteSet()
-# param_1 = obj.popSmallest()
-# obj.addBack(num)
+        f(0, 0, 0, [])
+        return ans
