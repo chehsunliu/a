@@ -1,34 +1,25 @@
 class Solution:
-    def findPeakElement(self, nums: List[int]) -> int:
-        if len(nums) == 1:
-            return 0
+    def combinationSum3(self, k: int, n: int) -> List[List[int]]:
+        ans = []
 
-        # ... 1 3 2 ...
-        # ... 4 3 2 ...
-        # ... 2 3 4 ...
-        l, r = 0, len(nums) - 1
+        def f(v: int, acc: int, arr: list[int]):
+            nonlocal ans
 
-        while l <= r:
-            m = (l + r) // 2
-            if m == len(nums) - 1:
-                if nums[m] > nums[m - 1]:
-                    return m
+            if acc == n:
+                if len(arr) == k:
+                    ans.append(arr[:])
+                return
 
-                r = m - 1
-                continue
+            if v >= 10:
+                return
 
-            if m == 0:
-                if nums[m] > nums[m + 1]:
-                    return m
+            if len(arr) >= k:
+                return
 
-                l = m + 1
-                continue
+            arr.append(v)
+            f(v + 1, acc + v, arr)
+            arr.pop()
+            f(v + 1, acc, arr)
 
-            if nums[m - 1] < nums[m] and nums[m] > nums[m + 1]:
-                return m
-            elif nums[m - 1] < nums[m] < nums[m + 1]:
-                l = m + 1
-            else:
-                r = m - 1
-
-        assert False
+        f(1, 0, [])
+        return ans
