@@ -1,27 +1,48 @@
 class Solution:
-    def maxScore(self, nums1: List[int], nums2: List[int], k: int) -> int:
-        nums = sorted(zip(nums1, nums2), key=lambda x: -x[1])
+    def totalCost(self, costs: List[int], k: int, candidates: int) -> int:
         ans = 0
 
-        acc = 0
-        hs = []
-        for v1, v2 in nums:
-            acc += v1
-            heapq.heappush(hs, v1)
+        hs1, hs2 = [], []
+        i1, i2 = 0, len(costs) - 1
+        for _ in range(candidates):
+            if i1 > i2:
+                break
+            heapq.heappush(hs1, costs[i1])
+            heapq.heappush(hs2, costs[i2])
+            i1 += 1
+            i2 -= 1
 
-            if len(hs) < k:
-                continue
+        sessions = 0
+        while sessions < k:
+            # print(hs1, hs2)
 
-            if len(hs) > k:
-                v = heapq.heappop(hs)
-                acc -= v
+            if hs1 and not hs2:
+                ans += heapq.heappop(hs1)
+                if i1 <= i2:
+                    heapq.heappush(hs1, costs[i1])
+                    i1 += 1
+            elif not hs1 and hs2:
+                ans += heapq.heappop(hs2)
+                if i1 <= i2:
+                    heapq.heappush(hs2, costs[i2])
+                    i2 -= 1
 
-            ans = max(ans, acc * v2)
+            elif hs1[0] <= hs2[0]:
+                ans += heapq.heappop(hs1)
+                if i1 <= i2:
+                    heapq.heappush(hs1, costs[i1])
+                    i1 += 1
+            else:
+                ans += heapq.heappop(hs2)
+                if i1 <= i2:
+                    heapq.heappush(hs2, costs[i2])
+                    i2 -= 1
+
+            # print(ans)
+            sessions += 1
 
         return ans
 
-# 1 3 3 2
-# 2 1 3 4
 
-# 2 3 1 3
-# 4 3 2 1
+# 0 1 2 3 4 5
+#     ^   ^
