@@ -1,41 +1,28 @@
-class Solution:
-    def orangesRotting(self, grid: List[List[int]]) -> int:
-        days_all = {}
+class SmallestInfiniteSet:
 
-        def f(r0: int, c0: int):
-            nonlocal days_all
+    def __init__(self):
+        self.removed_count = 0
+        self.removed = set()
+        self.backs = []
 
-            queue = deque()
-            queue.append((r0, c0, 0))
+    def popSmallest(self) -> int:
+        if len(self.backs) > 0:
+            v = heapq.heappop(self.backs)
+            self.removed.add(v)
+            return v
 
-            while queue:
-                r, c, days = queue.popleft()
-                if r < 0 or c < 0 or r >= len(grid) or c >= len(grid[0]):
-                    continue
-                if grid[r][c] == 0:
-                    continue
-                if (r, c) in days_all and days_all[(r, c)] < days:
-                    continue
-                days_all[(r, c)] = days
+        self.removed_count += 1
+        self.removed.add(self.removed_count)
+        return self.removed_count
 
-                queue.append((r + 1, c, days + 1))
-                queue.append((r, c + 1, days + 1))
-                queue.append((r - 1, c, days + 1))
-                queue.append((r, c - 1, days + 1))
+    def addBack(self, num: int) -> None:
+        if num not in self.removed:
+            return
 
-        for i in range(len(grid)):
-            for j in range(len(grid[0])):
-                if grid[i][j] == 2:
-                    f(i, j)
+        self.removed.remove(num)
+        heapq.heappush(self.backs, num)
 
-        ans = 0
-        for i in range(len(grid)):
-            for j in range(len(grid[0])):
-                if grid[i][j] != 1:
-                    continue
-
-                if (i, j) not in days_all:
-                    return -1
-
-                ans = max(ans, days_all[(i, j)])
-        return ans
+# Your SmallestInfiniteSet object will be instantiated and called as such:
+# obj = SmallestInfiniteSet()
+# param_1 = obj.popSmallest()
+# obj.addBack(num)
