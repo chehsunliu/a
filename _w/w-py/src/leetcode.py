@@ -1,23 +1,23 @@
-dp = {}
-
 class Solution:
-    def countBits(self, n: int) -> List[int]:
-        def f(v: int):
-            global dp
-            if v in dp:
-                return dp[v]
+    def minFlips(self, a: int, b: int, c: int) -> int:
+        count = 0
 
-            count = 0
-            v_original = v
-            while v > 0:
-                if v in dp:
-                    count += dp[v]
-                    break
+        while a > 0 or b > 0 or c > 0:
+            bit_a = a % 2
+            bit_b = b % 2
+            bit_c = c % 2
 
-                count += v % 2 == 1
-                v //= 2
+            a //= 2
+            b //= 2
+            c //= 2
 
-            dp[v_original] = count
-            return count
+            if bit_a | bit_b == bit_c:
+                continue
 
-        return [f(v) for v in range(n + 1)]
+            if bit_c == 1:
+                count += bit_a == 0 or bit_b == 0
+            else:
+                count += bit_a == 1
+                count += bit_b == 1
+
+        return count
