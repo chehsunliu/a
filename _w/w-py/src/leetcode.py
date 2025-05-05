@@ -1,12 +1,47 @@
 class Solution:
-    def rob(self, nums: List[int]) -> int:
-        dp = [0] * (len(nums) + 1)
-        dp[0] = 0
-        dp[1] = nums[0]
-        for i in range(2, len(nums) + 1):
-            dp[i] = max(dp[i - 1], dp[i - 2] + nums[i - 1])
+    def numTilings(self, n: int) -> int:
+        dp_f, dp_p = {}, {}
 
-        return dp[-1]
+        def f(k: int) -> int:
+            assert k > 0
+            if k <= 2:
+                return k
 
-# 1 9 1 1 9
-# 1 9 9 10 18
+            if k in dp_f:
+                return dp_f[k]
+
+            result = f(k - 1) + f(k - 2) + 2 * p(k - 1)
+            dp_f[k] = result
+            return result
+
+        def p(k: int) -> int:
+            assert k > 1
+            if k == 2:
+                return 1
+
+            if k in dp_p:
+                return dp_p[k]
+
+            result = p(k - 1) + f(k - 2)
+            dp_p[k] = result
+            return result
+
+        return f(n) % 1_000_000_007
+
+
+"""
+f(1)
+A
+A
+
+f(2)
+AB
+AB
+-
+AA
+BB
+
+f(k) = f(k - 1) + f(k - 2) + p(k - 1) * 2
+p(k) = p(k - 1) + f(k - 2)
+
+"""
