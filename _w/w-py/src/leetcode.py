@@ -1,20 +1,17 @@
+dp = {}
+
 class Solution:
-    def findMinArrowShots(self, points: List[List[int]]) -> int:
-        if not points:
-            return 0
+    def uniquePaths(self, m: int, n: int) -> int:
+        global dp
 
-        points = sorted(points, key=lambda x: x[1])
-        count = 1
+        if m == 1 or n == 1:
+            return 1
 
-        end = points[0][1]
-        for p in points:
-            if p[0] <= end:
-                continue
+        if (m, n) in dp:
+            return dp[(m, n)]
 
-            end = p[1]
-            count += 1
+        ans = self.uniquePaths(m - 1, n) + self.uniquePaths(m, n - 1)
+        dp[(m, n)] = ans
+        return ans
 
-        return count
-
-# 1---------5
-#   2-3 3-4
+# f()
