@@ -1,17 +1,34 @@
-dp = {}
-
 class Solution:
-    def uniquePaths(self, m: int, n: int) -> int:
-        global dp
+    def minTimeToReach(self, moveTime: List[List[int]]) -> int:
+        ts = [[None for _ in range(len(moveTime[0]))] for _ in range(len(moveTime))]
 
-        if m == 1 or n == 1:
-            return 1
+        queue = deque()
+        queue.append((0, 0, 0))
 
-        if (m, n) in dp:
-            return dp[(m, n)]
+        ts[0][0] = 0
+        while queue:
+            i, j, t = queue.popleft()
+            if t > ts[i][j]:
+                continue
 
-        ans = self.uniquePaths(m - 1, n) + self.uniquePaths(m, n - 1)
-        dp[(m, n)] = ans
-        return ans
+            ps = [
+                (i + 1, j),
+                (i, j + 1),
+                (i - 1, j),
+                (i, j - 1),
+            ]
+            for i2, j2 in ps:
+                if i2 < 0 or j2 < 0 or i2 >= len(moveTime) or j2 >= len(moveTime[0]):
+                    continue
 
-# f()
+                t2 = max(t, moveTime[i2][j2]) + 1
+                if ts[i2][j2] is not None and t2 >= ts[i2][j2]:
+                    continue
+
+                ts[i2][j2] = t2
+                queue.append((i2, j2, t2))
+
+        return ts[-1][-1]
+
+# 27 85
+# 22 53
