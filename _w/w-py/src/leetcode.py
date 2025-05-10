@@ -1,22 +1,50 @@
 class Solution:
-    def longestCommonSubsequence(self, text1: str, text2: str) -> int:
-        dp = {}
+    def minOperations(self, nums: List[int]) -> int:
+        all_indices = {}
+        for i in range(len(nums)):
+            if nums[i] not in all_indices:
+                all_indices[nums[i]] = deque()
+            all_indices[nums[i]].append(i)
 
-        def f(i1: int, i2: int):
-            nonlocal dp
+        value_to_indices = deque(sorted([(k, v) for k, v in all_indices.items()]))
 
-            if i1 < 0 or i2 < 0:
-                return 0
+        queue = [(0, len(nums) - 1)]
+        count = 0
 
-            if (i1, i2) in dp:
-                return dp[(i1, i2)]
+        while value_to_indices:
+            if len(value_to_indices[0][1]) == 0:
+                value_to_indices.popleft()
+                continue
 
-            if text1[i1] == text2[i2]:
-                v = 1 + f(i1 - 1, i2 - 1)
-            else:
-                v = max(f(i1 - 1, i2), f(i1, i2 - 1))
+            next_queue = []
+            indices = value_to_indices[0][1]
 
-            dp[(i1, i2)] = v
-            return v
+            for l, r in queue:
+                good_indices = []
+                while indices:
+                    if indices[0] < l or r < indices[0]:
+                        break
+                    good_indices.append(indices.popleft())
 
-        return f(len(text1) - 1, len(text2) - 1)
+                if len(good_indices) == 0:
+                    next_queue.append((l, r))
+                    continue
+
+                i1 = l
+                for i2 in good_indices:
+                    if i1 <= i2 - 1:
+                        next_queue.append((i1, i2 - 1))
+                    i1 = i2 + 1
+                if i1 <= r:
+                    next_queue.append((i1, r))
+
+                if value_to_indices[0][0] != 0:
+                    count += 1
+
+            queue = next_queue
+
+        return count
+
+# 0 2 3 4 0 2 3 5
+# 0 1 2 3 4 5 6 7 1 1 2 0 8 9 8 1 7 6 5 4 3 2 1 0
+# ^                     ^                       ^
