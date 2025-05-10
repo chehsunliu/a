@@ -1,34 +1,21 @@
 class Solution:
-    def minTimeToReach(self, moveTime: List[List[int]]) -> int:
-        ts = [[None for _ in range(len(moveTime[0]))] for _ in range(len(moveTime))]
+    def minSum(self, nums1: List[int], nums2: List[int]) -> int:
+        def f(nums: list[int]):
+            zeros = 0
+            for v in nums:
+                zeros += v == 0
+            return zeros
 
-        queue = []
-        heapq.heappush(queue, (0, 0, 0, 0))
+        s1, zeros1 = sum(nums1), f(nums1)
+        s2, zeros2 = sum(nums2), f(nums2)
 
-        ts[0][0] = 0
-        while queue:
-            t, t_offset, i, j = heapq.heappop(queue)
-            if t > ts[i][j]:
-                continue
+        if zeros1 == zeros2 == 0:
+            return s1 if s1 == s2 else -1
 
-            ps = [
-                (i + 1, j),
-                (i, j + 1),
-                (i - 1, j),
-                (i, j - 1),
-            ]
-            for i2, j2 in ps:
-                if i2 < 0 or j2 < 0 or i2 >= len(moveTime) or j2 >= len(moveTime[0]):
-                    continue
+        if zeros1 == 0:
+            return s1 if zeros2 + s2  <= s1 else -1
 
-                t2 = max(t, moveTime[i2][j2]) + 1 + t_offset
-                if ts[i2][j2] is not None and t2 >= ts[i2][j2]:
-                    continue
+        if zeros2 == 0:
+            return s2 if zeros1 + s1  <= s2 else -1
 
-                ts[i2][j2] = t2
-                heapq.heappush(queue, (t2, 1 - t_offset, i2, j2))
-
-        return ts[-1][-1]
-
-# 27 85
-# 22 53
+        return max(s1 + zeros1, s2 + zeros2)
