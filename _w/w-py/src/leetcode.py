@@ -1,6 +1,18 @@
 class Solution:
-    def threeConsecutiveOdds(self, arr: List[int]) -> bool:
-        for i in range(2, len(arr)):
-            if all([arr[i - offset] % 2 == 1 for offset in range(3)]):
-                return True
-        return False
+    def maxProfit(self, prices: List[int], fee: int) -> int:
+        def f(index: int):
+            if index >= len(prices) - 1:
+                return 0
+
+            max_revenue = f(index + 1)
+
+            for i in range(index + 1, len(prices)):
+                revenue = prices[i] - prices[index] - fee
+                if revenue <= 0:
+                    continue
+
+                max_revenue = max(max_revenue, revenue + f(i + 1))
+
+            return max_revenue
+
+        return f(0)
