@@ -1,30 +1,49 @@
-class Solution:
-    def findEvenNumbers(self, digits: List[int]) -> List[int]:
-        ans = set()
+class Node:
+    def __init__(self):
+        self.children = {}
+        self.is_word = False
 
-        def f2(v: int):
-            nonlocal ans
 
-            if v >= 100 and v % 2 == 0:
-                ans.add(v)
+class Trie:
 
-        def f(index: int, arr: list[int]):
-            if len(arr) == 3:
-                f2(arr[0] * 100 + arr[1] * 10 + arr[2])
-                f2(arr[0] * 100 + arr[2] * 10 + arr[1])
-                f2(arr[1] * 100 + arr[0] * 10 + arr[2])
-                f2(arr[1] * 100 + arr[2] * 10 + arr[0])
-                f2(arr[2] * 100 + arr[0] * 10 + arr[1])
-                f2(arr[2] * 100 + arr[1] * 10 + arr[0])
-                return
+    def __init__(self):
+        self.root = Node()
 
-            if index >= len(digits):
-                return
+    def insert(self, word: str) -> None:
+        node = self.root
 
-            arr.append(digits[index])
-            f(index + 1, arr)
-            arr.pop()
-            f(index + 1, arr)
+        for c in word:
+            if c not in node.children:
+                node.children[c] = Node()
 
-        f(0, [])
-        return sorted(ans)
+            node = node.children[c]
+
+        node.is_word = True
+
+    def search(self, word: str) -> bool:
+        node = self.root
+
+        for c in word:
+            if c not in node.children:
+                return False
+
+            node = node.children[c]
+
+        return node.is_word
+
+    def startsWith(self, prefix: str) -> bool:
+        node = self.root
+
+        for c in prefix:
+            if c not in node.children:
+                return False
+
+            node = node.children[c]
+
+        return True
+
+# Your Trie object will be instantiated and called as such:
+# obj = Trie()
+# obj.insert(word)
+# param_2 = obj.search(word)
+# param_3 = obj.startsWith(prefix)
