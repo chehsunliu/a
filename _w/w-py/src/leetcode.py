@@ -1,49 +1,63 @@
 class Node:
     def __init__(self):
-        self.children = {}
+        self.children = [None for _ in range(26)]
+        self.has_children = False
         self.is_word = False
 
 
-class Trie:
+class Solution:
+    def suggestedProducts(self, products: List[str], searchWord: str) -> List[List[str]]:
+        root = Node()
 
-    def __init__(self):
-        self.root = Node()
+        for product in products:
+            node = root
+            for c in product:
+                index = ord(c) - ord('a')
+                if node.children[index] is None:
+                    node.children[index] = Node()
+                node.has_children = True
+                node = node.children[index]
+            node.is_word = True
 
-    def insert(self, word: str) -> None:
-        node = self.root
+        def f(node: Node, result: list[str], results: list[str]):
+            if len(results) >= 3:
+                return
 
-        for c in word:
-            if c not in node.children:
-                node.children[c] = Node()
+            if not node.has_children:
+                results.append("".join(result))
+                return
 
-            node = node.children[c]
+            if node.is_word:
+                results.append("".join(result))
 
-        node.is_word = True
+            has_children = False
+            for i, next_node in enumerate(node.children):
+                if next_node is None:
+                    continue
+                has_children = True
+                result.append(chr(i + 97))
+                f(next_node, result, results)
+                result.pop()
 
-    def search(self, word: str) -> bool:
-        node = self.root
+        node = root
+        ans = []
+        prefix = []
+        for i, c in enumerate(searchWord):
+            index = ord(c) - ord('a')
+            if node.children[index] is None:
+                ans += [[]] * (len(searchWord) - i)
+                break
 
-        for c in word:
-            if c not in node.children:
-                return False
+            prefix.append(c)
+            results = []
+            f(node.children[index], prefix, results)
+            ans.append(results)
+            node = node.children[index]
 
-            node = node.children[c]
+        return ans
 
-        return node.is_word
-
-    def startsWith(self, prefix: str) -> bool:
-        node = self.root
-
-        for c in prefix:
-            if c not in node.children:
-                return False
-
-            node = node.children[c]
-
-        return True
-
-# Your Trie object will be instantiated and called as such:
-# obj = Trie()
-# obj.insert(word)
-# param_2 = obj.search(word)
-# param_3 = obj.startsWith(prefix)
+# mobile
+# moneypot
+# monitor
+# mouse
+# mousepad
