@@ -1,35 +1,30 @@
 class Solution:
-    def minDistance(self, word1: str, word2: str) -> int:
-        dp = [[-1 for _ in range(len(word2))] for _ in range(len(word1))]
+    def findEvenNumbers(self, digits: List[int]) -> List[int]:
+        ans = set()
 
-        def f(i: int, j: int):
-            nonlocal dp
+        def f2(v: int):
+            nonlocal ans
 
-            if i == len(word1) and j == len(word2):
-                return 0
+            if v >= 100 and v % 2 == 0:
+                ans.add(v)
 
-            if i == len(word1):
-                return len(word2) - j
+        def f(index: int, arr: list[int]):
+            if len(arr) == 3:
+                f2(arr[0] * 100 + arr[1] * 10 + arr[2])
+                f2(arr[0] * 100 + arr[2] * 10 + arr[1])
+                f2(arr[1] * 100 + arr[0] * 10 + arr[2])
+                f2(arr[1] * 100 + arr[2] * 10 + arr[0])
+                f2(arr[2] * 100 + arr[0] * 10 + arr[1])
+                f2(arr[2] * 100 + arr[1] * 10 + arr[0])
+                return
 
-            if j == len(word2):
-                return len(word1) - i
+            if index >= len(digits):
+                return
 
-            if dp[i][j] >= 0:
-                return dp[i][j]
+            arr.append(digits[index])
+            f(index + 1, arr)
+            arr.pop()
+            f(index + 1, arr)
 
-            # insert
-            v = f(i, j + 1) + 1
-
-            # delete
-            v = min(v, f(i + 1, j) + 1)
-
-            # replace
-            if word1[i] != word2[j]:
-                v = min(v, f(i + 1, j + 1) + 1)
-            else:
-                v = min(v, f(i + 1, j + 1))
-
-            dp[i][j] = v
-            return v
-
-        return f(0, 0)
+        f(0, [])
+        return sorted(ans)
