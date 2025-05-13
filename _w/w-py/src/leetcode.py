@@ -1,23 +1,32 @@
 class Solution:
-    def change(self, amount: int, coins: List[int]) -> int:
-        coins = sorted(coins, key=lambda x: -x)
-        dp = [[None for _ in range(amount + 1)] for _ in range(len(coins))]
+    def lengthAfterTransformations(self, s: str, t: int) -> int:
+        counts = [0 for _ in range(26)]
+        for c in s:
+            counts[ord(c) - ord("a")] += 1
 
-        def f(index: int, value: int):
-            if value == 0:
-                return 1
+        while t > 0:
+            new_counts = [0 for _ in range(26)]
 
-            if value < 0:
-                return 0
+            if t >= 26:
+                for i in range(25):
+                    new_counts[i] += counts[i]
+                    new_counts[i + 1] += counts[i]
+                new_counts[25] += counts[25]
+                new_counts[0] += counts[25]
+                new_counts[1] += counts[25]
+                t -= 26
+            else:
+                for i in range(25):
+                    new_counts[i + 1] += counts[i]
+                new_counts[0] += counts[25]
+                new_counts[1] += counts[25]
+                t -= 1
 
-            if index >= len(coins):
-                return 0
+            counts = new_counts
 
-            if dp[index][value] is not None:
-                return dp[index][value]
+        return sum(counts) % 1_000_000_007
 
-            count = f(index, value - coins[index]) + f(index + 1, value)
-            dp[index][value] = count
-            return count
 
-        return f(0, amount)
+# a b c y y
+# ab bc cd yz yz
+# abbcbccdcddeyzzabyzzab
