@@ -1,32 +1,31 @@
 class Solution:
-    def lengthAfterTransformations(self, s: str, t: int) -> int:
-        counts = [0 for _ in range(26)]
-        for c in s:
-            counts[ord(c) - ord("a")] += 1
+    def maxDistance(self, arrays: List[List[int]]) -> int:
+        mins_l, mins_r = [10005] * len(arrays), [10005] * len(arrays)
+        maxs_l, maxs_r = [-10005] * len(arrays), [-10005] * len(arrays)
 
-        while t > 0:
-            new_counts = [0 for _ in range(26)]
+        min_value, max_value = 10005, -10005
+        for i in range(1, len(arrays)):
+            min_value = min(min_value, arrays[i - 1][0])
+            max_value = max(max_value, arrays[i - 1][-1])
+            mins_l[i] = min_value
+            maxs_l[i] = max_value
 
-            if t >= 26:
-                for i in range(25):
-                    new_counts[i] += counts[i]
-                    new_counts[i + 1] += counts[i]
-                new_counts[25] += counts[25]
-                new_counts[0] += counts[25]
-                new_counts[1] += counts[25]
-                t -= 26
-            else:
-                for i in range(25):
-                    new_counts[i + 1] += counts[i]
-                new_counts[0] += counts[25]
-                new_counts[1] += counts[25]
-                t -= 1
+        min_value, max_value = 10005, -10005
+        for i in range(len(arrays) - 2, -1, -1):
+            min_value = min(min_value, arrays[i + 1][0])
+            max_value = max(max_value, arrays[i + 1][-1])
+            mins_r[i] = min_value
+            maxs_r[i] = max_value
 
-            counts = new_counts
+        ans = 0
+        for i in range(len(arrays)):
+            max_v = max(maxs_l[i], maxs_r[i])
+            ans = max(ans, max_v - arrays[i][0])
 
-        return sum(counts) % 1_000_000_007
+            min_v = min(mins_l[i], mins_r[i])
+            ans = max(ans, arrays[i][-1] - min_v)
 
+        return ans
 
-# a b c y y
-# ab bc cd yz yz
-# abbcbccdcddeyzzabyzzab
+# 4 5 2
+# 1 0 1
