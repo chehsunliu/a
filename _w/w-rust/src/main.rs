@@ -1,5 +1,5 @@
 use std::cmp::Reverse;
-use std::collections::{BinaryHeap, VecDeque};
+use std::collections::BinaryHeap;
 
 // 2^32 = (2^10)^3 * 4 ~= 10^9 * 4
 fn main() -> std::io::Result<()> {
@@ -39,15 +39,22 @@ fn main() -> std::io::Result<()> {
     Ok(())
 }
 
-fn solve(map: Vec<Vec<char>>, p: (usize, usize)) -> Option<String> {
+fn solve(map: Vec<Vec<char>>, p_start: (usize, usize)) -> Option<String> {
     let mut dist = vec![vec![i32::MAX; map[0].len()]; map.len()];
+    let mut paths = vec![vec!['.'; map[0].len()]; map.len()];
     let mut heap = BinaryHeap::new();
 
-    heap.push(Reverse((0, (p.0 as i32, p.1 as i32), "".to_string())));
+    heap.push(Reverse((0, (p_start.0 as i32, p_start.1 as i32))));
+    dist[p_start.0][p_start.1] = 0;
+    paths[p_start.0][p_start.1] = 'A';
 
-    while let Some(Reverse((d, p, s))) = heap.pop() {
+    while let Some(Reverse((d, p))) = heap.pop() {
         if map[p.0 as usize][p.1 as usize] == 'B' {
-            return Some(s);
+            return Some(construct_path(
+                &paths,
+                p_start,
+                (p.0 as usize, p.1 as usize),
+            ));
         }
 
         let moves = vec![(1, 0, 'D'), (0, 1, 'R'), (-1, 0, 'U'), (0, -1, 'L')];
@@ -67,14 +74,35 @@ fn solve(map: Vec<Vec<char>>, p: (usize, usize)) -> Option<String> {
             }
 
             dist[p.0 as usize][p.1 as usize] = d;
-
-            let mut s = s.clone();
-            s.push(c);
-            heap.push(Reverse((d, p, s)));
+            paths[p.0 as usize][p.1 as usize] = c;
+            heap.push(Reverse((d, p)));
         }
     }
 
     None
+}
+
+fn construct_path(
+    paths: &Vec<Vec<char>>,
+    p_start: (usize, usize),
+    p_end: (usize, usize),
+) -> String {
+    let mut p = p_end;
+    let mut path = "".to_string();
+
+    while p != p_start {
+        let c = paths[p.0][p.1];
+        path.push(c);
+        match c {
+            'U' => p = (p.0 + 1, p.1),
+            'D' => p = (p.0 - 1, p.1),
+            'R' => p = (p.0, p.1 - 1),
+            'L' => p = (p.0, p.1 + 1),
+            _ => unreachable!(),
+        }
+    }
+
+    path.chars().rev().collect::<String>()
 }
 
 // 5 8
@@ -83,3 +111,7 @@ fn solve(map: Vec<Vec<char>>, p: (usize, usize)) -> Option<String> {
 // #.##.#B#
 // #......#
 // ########
+//
+// YES
+// 9
+// L D D R R R R R U
