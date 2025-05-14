@@ -40,30 +40,37 @@ fn main() -> std::io::Result<()> {
 }
 
 fn solve(map: Vec<Vec<char>>, p: (usize, usize)) -> Option<String> {
+    let mut dist = vec![vec![i32::MAX; map[0].len()]; map.len()];
     let mut heap = BinaryHeap::new();
-    let mut visited = vec![vec![false; map[0].len()]; map.len()];
 
     heap.push(Reverse((0, (p.0 as i32, p.1 as i32), "".to_string())));
 
     while let Some(Reverse((d, p, s))) = heap.pop() {
-        if p.0 < 0 || p.1 < 0 || p.0 >= map.len() as i32 || p.1 >= map[0].len() as i32 {
-            continue;
-        }
-
-        if visited[p.0 as usize][p.1 as usize] || map[p.0 as usize][p.1 as usize] == '#' {
-            continue;
-        }
-
         if map[p.0 as usize][p.1 as usize] == 'B' {
             return Some(s);
         }
 
-        visited[p.0 as usize][p.1 as usize] = true;
         let moves = vec![(1, 0, 'D'), (0, 1, 'R'), (-1, 0, 'U'), (0, -1, 'L')];
+        let d = d + 1;
+
         for &(offset_0, offset_1, c) in moves.iter() {
+            let p = (p.0 + offset_0, p.1 + offset_1);
+            if p.0 < 0 || p.1 < 0 || p.0 >= map.len() as i32 || p.1 >= map[0].len() as i32 {
+                continue;
+            }
+            if map[p.0 as usize][p.1 as usize] == '#' {
+                continue;
+            }
+
+            if dist[p.0 as usize][p.1 as usize] <= d {
+                continue;
+            }
+
+            dist[p.0 as usize][p.1 as usize] = d;
+
             let mut s = s.clone();
             s.push(c);
-            heap.push(Reverse((d + 1, (p.0 + offset_0, p.1 + offset_1), s)));
+            heap.push(Reverse((d, p, s)));
         }
     }
 
