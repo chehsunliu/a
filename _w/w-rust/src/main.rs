@@ -1,4 +1,5 @@
-use std::collections::VecDeque;
+use std::cmp::Reverse;
+use std::collections::{BinaryHeap, VecDeque};
 
 // 2^32 = (2^10)^3 * 4 ~= 10^9 * 4
 fn main() -> std::io::Result<()> {
@@ -38,33 +39,40 @@ fn main() -> std::io::Result<()> {
     Ok(())
 }
 
-fn solve(mut map: Vec<Vec<char>>, point_s: (usize, usize)) -> Option<String> {
-    let mut queue = VecDeque::new();
+fn solve(map: Vec<Vec<char>>, p: (usize, usize)) -> Option<String> {
+    let mut heap = BinaryHeap::new();
+    let mut visited = vec![vec![false; map[0].len()]; map.len()];
 
-    queue.push_back(((point_s.0 as i32, point_s.1 as i32), "".to_string()));
-    while let Some((point, s)) = queue.pop_front() {
-        if point.0 < 0
-            || point.1 < 0
-            || point.0 as usize >= map.len()
-            || point.1 as usize >= map[0].len()
-        {
+    heap.push(Reverse((0, (p.0 as i32, p.1 as i32), "".to_string())));
+
+    while let Some(Reverse((d, p, s))) = heap.pop() {
+        if p.0 < 0 || p.1 < 0 || p.0 >= map.len() as i32 || p.1 >= map[0].len() as i32 {
             continue;
         }
-        if map[point.0 as usize][point.1 as usize] == '#' {
+
+        if visited[p.0 as usize][p.1 as usize] || map[p.0 as usize][p.1 as usize] == '#' {
             continue;
         }
-        if map[point.0 as usize][point.1 as usize] == 'B' {
+
+        if map[p.0 as usize][p.1 as usize] == 'B' {
             return Some(s);
         }
 
-        map[point.0 as usize][point.1 as usize] = '#';
-        let offsets = vec![((1, 0), 'D'), ((0, 1), 'R'), ((-1, 0), 'U'), ((0, -1), 'L')];
-        for (offset, c) in offsets {
+        visited[p.0 as usize][p.1 as usize] = true;
+        let moves = vec![(1, 0, 'D'), (0, 1, 'R'), (-1, 0, 'U'), (0, -1, 'L')];
+        for &(offset_0, offset_1, c) in moves.iter() {
             let mut s = s.clone();
             s.push(c);
-            queue.push_back(((point.0 + offset.0, point.1 + offset.1), s));
+            heap.push(Reverse((d + 1, (p.0 + offset_0, p.1 + offset_1), s)));
         }
     }
 
     None
 }
+
+// 5 8
+// ########
+// #.A#...#
+// #.##.#B#
+// #......#
+// ########
