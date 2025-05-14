@@ -1,14 +1,27 @@
 class Solution:
-    def confusingNumber(self, n: int) -> bool:
-        mp = {0: 0, 1: 1, 6: 9, 8: 8, 9: 6}
-        tmp = n
-        n2 = 0
-        while tmp > 0:
-            v = tmp % 10
-            tmp //= 10
+    def eventualSafeNodes(self, graph: List[List[int]]) -> List[int]:
+        ans = set()
+        visited = [False for _ in graph]
 
-            if v not in mp:
+        def f(index: int):
+            if index in ans:
+                return True
+
+            if len(graph[index]) == 0:
+                ans.add(index)
+                return True
+
+            if visited[index]:
                 return False
 
-            n2 = n2 * 10 + mp[v]
-        return n2 != n
+            visited[index] = True
+            if all([f(i) for i in graph[index]]):
+                ans.add(index)
+                return True
+
+            return False
+
+        for i in range(len(graph)):
+            f(i)
+
+        return sorted(ans)
