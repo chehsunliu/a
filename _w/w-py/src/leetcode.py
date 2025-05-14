@@ -1,31 +1,14 @@
 class Solution:
-    def maxDistance(self, arrays: List[List[int]]) -> int:
-        mins_l, mins_r = [10005] * len(arrays), [10005] * len(arrays)
-        maxs_l, maxs_r = [-10005] * len(arrays), [-10005] * len(arrays)
+    def confusingNumber(self, n: int) -> bool:
+        mp = {0: 0, 1: 1, 6: 9, 8: 8, 9: 6}
+        tmp = n
+        n2 = 0
+        while tmp > 0:
+            v = tmp % 10
+            tmp //= 10
 
-        min_value, max_value = 10005, -10005
-        for i in range(1, len(arrays)):
-            min_value = min(min_value, arrays[i - 1][0])
-            max_value = max(max_value, arrays[i - 1][-1])
-            mins_l[i] = min_value
-            maxs_l[i] = max_value
+            if v not in mp:
+                return False
 
-        min_value, max_value = 10005, -10005
-        for i in range(len(arrays) - 2, -1, -1):
-            min_value = min(min_value, arrays[i + 1][0])
-            max_value = max(max_value, arrays[i + 1][-1])
-            mins_r[i] = min_value
-            maxs_r[i] = max_value
-
-        ans = 0
-        for i in range(len(arrays)):
-            max_v = max(maxs_l[i], maxs_r[i])
-            ans = max(ans, max_v - arrays[i][0])
-
-            min_v = min(mins_l[i], mins_r[i])
-            ans = max(ans, arrays[i][-1] - min_v)
-
-        return ans
-
-# 4 5 2
-# 1 0 1
+            n2 = n2 * 10 + mp[v]
+        return n2 != n
