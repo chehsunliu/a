@@ -1,55 +1,60 @@
+use std::collections::VecDeque;
+
 // 2^32 = (2^10)^3 * 4 ~= 10^9 * 4
 fn main() -> std::io::Result<()> {
     let mut buf = String::new();
+
+    // Read size.
     std::io::stdin().read_line(&mut buf)?;
+    buf.clear();
 
-    let mut blocks: Vec<i32> = vec![];
-    for (i, c) in buf.trim().chars().enumerate() {
-        let d = c.to_digit(10).unwrap() as i32;
-        let v = if i % 2 == 0 { i as i32 / 2 } else { -1 };
-        for _ in 0..d {
-            blocks.push(v);
-        }
+    let mut map: Vec<Vec<char>> = vec![];
+    while std::io::stdin().read_line(&mut buf)? != 0 {
+        map.push(buf.trim().to_string().chars().collect());
+        buf.clear();
     }
-
-    let (mut l, mut r) = (0, blocks.len() - 1);
-    while l < r {
-        if blocks[l] != -1 {
-            l += 1;
-            continue;
-        }
-
-        if blocks[r] == -1 {
-            r -= 1;
-            continue;
-        }
-
-        blocks.swap(l, r);
-    }
-
-    let ans = blocks
-        .iter()
-        .filter(|id| **id >= 0)
-        .enumerate()
-        .fold(0u64, |acc, (i, id)| acc + i as u64 * *id as u64);
-    println!("{:?}", ans);
+    
+    println!("{}", solve(map));
 
     Ok(())
 }
 
-/*
-2333133121414131402
-00...111...2...333.44.5555.6666.777.888899
-009..111...2...333.44.5555.6666.777.88889.
-0099.111...2...333.44.5555.6666.777.8888..
-00998111...2...333.44.5555.6666.777.888...
-009981118..2...333.44.5555.6666.777.88....
-0099811188.2...333.44.5555.6666.777.8.....
-009981118882...333.44.5555.6666.777.......
-0099811188827..333.44.5555.6666.77........
-00998111888277.333.44.5555.6666.7.........
-009981118882777333.44.5555.6666...........
-009981118882777333644.5555.666............
-00998111888277733364465555.66.............
-0099811188827773336446555566..............
- */
+fn solve(mut map: Vec<Vec<char>>) -> i32 {
+    let mut queue = VecDeque::new();
+    let mut count = 0;
+    
+    for i in 0..map.len() {
+        for j in 0..map[0].len() {
+            if map[i][j] == '#' {
+                continue
+            }
+            
+            queue.push_back((i, j));
+            
+            while let Some((i, j)) = queue.pop_front() {
+                if map[i][j] == '#' {
+                    continue;
+                }
+
+                map[i][j] = '#';
+                let offsets = vec![
+                    (1, 0),
+                    (0, 1),
+                    (-1, 0),
+                    (0, -1),
+                ];
+                for offset in offsets {
+                    let (i, j) = (i as i32 + offset.0, j as i32 + offset.1);
+                    if i < 0 || j < 0 || i >= map.len() as i32 || j >= map[0].len() as i32 {
+                        continue;
+                    }
+                    queue.push_back((i as usize, j as usize));
+                }
+            }
+            
+            count += 1;
+        }
+    }
+
+    count
+}

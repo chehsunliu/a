@@ -10,11 +10,11 @@ if __name__ == "__main__":
         mp.append([c for c in line.rstrip()])
 
     groups = 0
-    labels = [[None for _ in range(len(mp[0]))] for _ in range(len(mp))]
+    visited = [[False for _ in range(len(mp[0]))] for _ in range(len(mp))]
 
     for i in range(len(mp)):
         for j in range(len(mp[0])):
-            if labels[i][j] is not None or mp[i][j] == "#":
+            if visited[i][j] or mp[i][j] == "#":
                 continue
 
             queue = deque()
@@ -24,10 +24,10 @@ if __name__ == "__main__":
                 r, c = queue.popleft()
                 if r < 0 or c < 0 or r >= len(mp) or c >= len(mp[0]):
                     continue
-                if labels[r][c] is not None or mp[r][c] == "#":
+                if visited[r][c] or mp[r][c] == "#":
                     continue
 
-                labels[r][c] = groups
+                visited[r][c] = True
                 queue.append((r + 1, c))
                 queue.append((r, c + 1))
                 queue.append((r - 1, c))
