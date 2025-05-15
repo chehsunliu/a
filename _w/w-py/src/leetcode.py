@@ -1,18 +1,26 @@
 class Solution:
-    def stringShift(self, s: str, shift: List[List[int]]) -> str:
-        q = deque()
-        for c in s:
-            q.append(c)
+    def numOfMinutes(self, n: int, headID: int, manager: List[int], informTime: List[int]) -> int:
+        edges = [[] for _ in range(n)]
+        for i in range(len(manager)):
+            if i == headID:
+                continue
 
-        for direction, amount in shift:
-            if direction == 0:
-                for _ in range(amount):
-                    q.append(q.popleft())
-            else:
-                for _ in range(amount):
-                    q.appendleft(q.pop())
+            edges[manager[i]].append(i)
 
-        ans = ""
+        ts = [None for _ in range(n)]
+        q = []
+
+        ts[headID] = 0
+        heapq.heappush(q, (0, headID))
+
         while q:
-            ans += q.popleft()
-        return ans
+            _, i = heapq.heappop(q)
+
+            for j in edges[i]:
+                if ts[j] is not None and ts[j] <= ts[i] + informTime[i]:
+                    continue
+
+                ts[j] = ts[i] + informTime[i]
+                heapq.heappush(q, (ts[j], j))
+
+        return max(ts)
