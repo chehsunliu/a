@@ -1,11 +1,18 @@
 class Solution:
-    def getLongestSubsequence(self, words: List[str], groups: List[int]) -> List[str]:
-        ans = [0]
+    def stringShift(self, s: str, shift: List[List[int]]) -> str:
+        q = deque()
+        for c in s:
+            q.append(c)
 
-        for i in range(1, len(groups)):
-            if groups[ans[-1]] == groups[i]:
-                continue
+        for direction, amount in shift:
+            if direction == 0:
+                for _ in range(amount):
+                    q.append(q.popleft())
+            else:
+                for _ in range(amount):
+                    q.appendleft(q.pop())
 
-            ans.append(i)
-
-        return [words[i] for i in ans]
+        ans = ""
+        while q:
+            ans += q.popleft()
+        return ans
