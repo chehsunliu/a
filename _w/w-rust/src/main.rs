@@ -1,5 +1,4 @@
-use std::cmp::Reverse;
-use std::collections::{BinaryHeap, HashMap, VecDeque};
+use std::collections::{HashMap, VecDeque};
 
 // 2^32 = (2^10)^3 * 4 ~= 10^9 * 4
 fn main() -> std::io::Result<()> {
@@ -14,24 +13,28 @@ fn main() -> std::io::Result<()> {
         .unwrap();
     buf.clear();
 
-    let mut connections: HashMap<usize, Vec<usize>> = HashMap::new();
-    for i in 1..=n {
-        connections.insert(i, vec![]);
+    let mut friendships: HashMap<usize, Vec<usize>> = HashMap::new();
+    for i in 0..n {
+        friendships.insert(i, vec![]);
     }
 
     while std::io::stdin().read_line(&mut buf)? != 0 {
         let (a, b) = buf
             .trim_end()
             .split_once(' ')
-            .map(|(a, b)| (a.parse::<usize>().unwrap(), b.parse::<usize>().unwrap()))
+            .map(|(a, b)| {
+                (
+                    a.parse::<usize>().unwrap() - 1,
+                    b.parse::<usize>().unwrap() - 1,
+                )
+            })
             .unwrap();
-        connections.get_mut(&a).unwrap().push(b);
-        connections.get_mut(&b).unwrap().push(a);
+        friendships.get_mut(&a).unwrap().push(b);
+        friendships.get_mut(&b).unwrap().push(a);
         buf.clear();
     }
 
-    if let Some(path) = solve(n, connections) {
-        println!("{}", path.len());
+    if let Some(path) = solve(n, friendships) {
         println!(
             "{}",
             path.iter()
@@ -46,51 +49,44 @@ fn main() -> std::io::Result<()> {
     Ok(())
 }
 
-fn solve(n: usize, connections: HashMap<usize, Vec<usize>>) -> Option<Vec<usize>> {
-    let mut queue = BinaryHeap::new();
-    queue.push(Reverse((0, 1)));
+fn solve(n: usize, friendships: HashMap<usize, Vec<usize>>) -> Option<Vec<usize>> {
+    let mut teams: Vec<Option<i32>> = vec![None; n];
 
-    let mut ds = vec![-1; n + 1];
-    let mut path = vec![-1; n + 1];
-    ds[1] = 0;
+    for u in 0..n {
+        if teams[u].is_some() {
+            continue;
+        }
 
-    while let Some(Reverse((_, u))) = queue.pop() {
-        for &v in connections[&u].iter() {
-            if ds[v] >= 0 && ds[u] + 1 >= ds[v] {
-                continue;
+        let mut queue = VecDeque::new();
+        queue.push_back((0, u));
+        teams[u] = Some(0);
+
+        while let Some((team_u, u)) = queue.pop_front() {
+            for &v in &friendships[&u] {
+                let team_v = 1 - team_u;
+                if let Some(old_team_v) = teams[v] {
+                    if team_v != old_team_v {
+                        return None;
+                    }
+                    continue;
+                }
+
+                teams[v] = Some(team_v);
+                queue.push_back((team_v, v));
             }
-
-            ds[v] = ds[u] + 1;
-            path[v] = u as i32;
-            queue.push(Reverse((ds[v], v)));
         }
     }
 
-    if ds[n] >= 0 {
-        Some(construct_path(n, path))
-    } else {
-        None
-    }
+    Some(teams.iter().map(|x| x.unwrap() as usize + 1).collect())
 }
 
-fn construct_path(n: usize, path: Vec<i32>) -> Vec<usize> {
-    let mut i = n;
-    let mut result = vec![i];
-    while i != 1 {
-        result.push(path[i] as usize);
-        i = path[i] as usize;
-    }
-
-    result.reverse();
-    result
-}
-
-// 5 5
+// 5 3
 // 1 2
 // 1 3
-// 1 4
-// 2 3
-// 5 4
+// 4 5
 //
-// 3
-// 1 4 5
+// 1 2 2 1 2
+//
+//   1   4
+//  / \   \
+// 2   3   5
