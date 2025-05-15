@@ -1,4 +1,5 @@
-use std::collections::{HashMap, VecDeque};
+use std::cmp::Reverse;
+use std::collections::{BinaryHeap, HashMap, VecDeque};
 
 // 2^32 = (2^10)^3 * 4 ~= 10^9 * 4
 fn main() -> std::io::Result<()> {
@@ -13,9 +14,9 @@ fn main() -> std::io::Result<()> {
         .unwrap();
     buf.clear();
 
-    let mut edges: HashMap<usize, Vec<usize>> = HashMap::new();
+    let mut connections: HashMap<usize, Vec<usize>> = HashMap::new();
     for i in 1..=n {
-        edges.insert(i, vec![]);
+        connections.insert(i, vec![]);
     }
 
     while std::io::stdin().read_line(&mut buf)? != 0 {
@@ -24,83 +25,72 @@ fn main() -> std::io::Result<()> {
             .split_once(' ')
             .map(|(a, b)| (a.parse::<usize>().unwrap(), b.parse::<usize>().unwrap()))
             .unwrap();
-        edges.get_mut(&a).unwrap().push(b);
-        edges.get_mut(&b).unwrap().push(a);
+        connections.get_mut(&a).unwrap().push(b);
+        connections.get_mut(&b).unwrap().push(a);
         buf.clear();
     }
 
-    let new_edges = solve(n, edges);
-    println!("{}", new_edges.len());
-    for edge in new_edges {
-        println!("{} {}", edge.0, edge.1);
+    if let Some(path) = solve(n, connections) {
+        println!("{}", path.len());
+        println!(
+            "{}",
+            path.iter()
+                .map(|i| i.to_string())
+                .collect::<Vec<String>>()
+                .join(" ")
+        );
+    } else {
+        println!("IMPOSSIBLE");
     }
 
     Ok(())
 }
 
-fn solve(n: usize, edges: HashMap<usize, Vec<usize>>) -> Vec<(usize, usize)> {
-    let mut visited = vec![false; n + 1];
-    let mut groups: HashMap<usize, Vec<usize>> = HashMap::new();
-    let mut group_count = 0;
+fn solve(n: usize, connections: HashMap<usize, Vec<usize>>) -> Option<Vec<usize>> {
+    let mut queue = BinaryHeap::new();
+    queue.push(Reverse((0, 1)));
 
-    for v in 1..=n {
-        if visited[v] {
-            continue;
-        }
+    let mut ds = vec![-1; n + 1];
+    let mut path = vec![-1; n + 1];
+    ds[1] = 0;
 
-        let mut queue = VecDeque::new();
-        queue.push_back(v);
-
-        while let Some(v) = queue.pop_front() {
-            if visited[v] {
+    while let Some(Reverse((_, u))) = queue.pop() {
+        for &v in connections[&u].iter() {
+            if ds[v] >= 0 && ds[u] + 1 >= ds[v] {
                 continue;
             }
 
-            visited[v] = true;
-            if let Some(nodes) = groups.get_mut(&group_count) {
-                nodes.push(v);
-            } else {
-                groups.insert(group_count, vec![v]);
-            }
-
-            for &u in edges.get(&v).unwrap() {
-                queue.push_back(u);
-            }
+            ds[v] = ds[u] + 1;
+            path[v] = u as i32;
+            queue.push(Reverse((ds[v], v)));
         }
-
-        group_count += 1
     }
 
-    let mut ans: Vec<(usize, usize)> = vec![];
-    for i in 1..group_count {
-        ans.push((groups.get(&(i - 1)).unwrap()[0], groups.get(&i).unwrap()[0]));
+    if ds[n] >= 0 {
+        Some(construct_path(n, path))
+    } else {
+        None
     }
-
-    ans
 }
 
-// 4 2
-// 1 2
-// 3 4
-//
-// 1-2
-// 3-4
-//
-// 1
-// 2 3
+fn construct_path(n: usize, path: Vec<i32>) -> Vec<usize> {
+    let mut i = n;
+    let mut result = vec![i];
+    while i != 1 {
+        result.push(path[i] as usize);
+        i = path[i] as usize;
+    }
 
-// 10 10
-// 3 9
-// 6 8
-// 9 10
-// 7 8
-// 8 10
-// 7 10
-// 1 9
-// 8 9
-// 6 9
-// 2 7
-//
-// 2
+    result.reverse();
+    result
+}
+
+// 5 5
+// 1 2
+// 1 3
 // 1 4
-// 4 5
+// 2 3
+// 5 4
+//
+// 3
+// 1 4 5
