@@ -1,12 +1,21 @@
 class Solution:
-    def wiggleSort(self, nums: List[int]) -> None:
-        """
-        Do not return anything, modify nums in-place instead.
-        """
-        nums.sort()
+    def isOneEditDistance(self, s: str, t: str) -> bool:
+        if s == t:
+            return False
 
-        for i in range(2, len(nums), 2):
-            nums[i - 1], nums[i] = nums[i], nums[i - 1]
+        if len(s) + 1 == len(t):
+            for i in range(len(t)):
+                if s == t[:i] + t[i + 1:]:
+                    return True
+            return False
 
-        # 1 2 3 4 5 6
-        # 1 3 2 5 4 6
+        if len(s) == len(t) + 1:
+            for i in range(len(s)):
+                if t == s[:i] + s[i + 1:]:
+                    return True
+            return False
+
+        if len(s) == len(t):
+            return sum([s[i] != t[i] for i in range(len(s))]) == 1
+
+        return False
