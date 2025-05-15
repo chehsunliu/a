@@ -1,27 +1,16 @@
 class Solution:
-    def shortestWay(self, source: str, target: str) -> int:
-        s_indices = {}
-        for i in range(len(source)):
-            if source[i] not in s_indices:
-                s_indices[source[i]] = []
-            s_indices[source[i]].append(i)
+    def allPathsSourceTarget(self, graph: List[List[int]]) -> List[List[int]]:
+        paths = []
 
-        count = 0
-        prev_index = None
-        for c in target:
-            if c not in s_indices:
-                return -1
+        def f(u: int, path: list[int]):
+            if u == len(graph) - 1:
+                paths.append(path[:])
+                return
 
-            if prev_index is None:
-                prev_index = s_indices[c][0]
-                continue
+            for v in graph[u]:
+                path.append(v)
+                f(v, path)
+                path.pop()
 
-            i = bisect.bisect_left(s_indices[c], prev_index + 1)
-            if i < len(s_indices[c]):
-                prev_index = s_indices[c][i]
-            else:
-                count += 1
-                prev_index = s_indices[c][0]
-
-        count += 1
-        return count
+        f(0, [0])
+        return paths
