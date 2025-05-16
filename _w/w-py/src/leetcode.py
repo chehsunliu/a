@@ -1,45 +1,42 @@
 class Solution:
-    def getWordsInLongestSubsequence(self, words: List[str], groups: List[int]) -> List[str]:
-        hde1 = calcuate_hamming_distance_equals_one(words=words, groups=groups)
+    def findCheapestPrice(self, n: int, flights: List[List[int]], src: int, dst: int, k: int) -> int:
+        edges = {}
+        prices = {}
+        for c1, c2, p in flights:
+            if c1 not in edges:
+                edges[c1] = []
+            edges[c1].append(c2)
+            prices[(c1, c2)] = p
 
-        dp = [1 for _ in range(len(words))]
-        path = [None for _ in range(len(words))]
-        best_len, best_index = 1, 0
+        queue = deque()
+        queue.append((src, 0, 0))
+        ans = -1
 
-        for i in range(len(words)):
-            for j in range(0, i):
-                if groups[j] == groups[i] or not hde1[j][i]:
-                    continue
-
-                if dp[j] + 1 > dp[i]:
-                    dp[i] = dp[j] + 1
-                    path[i] = j
-
-            if dp[i] >= best_len:
-                best_len = dp[i]
-                best_index = i
-
-        ans = []
-        index = best_index
-        while index is not None:
-            ans.append(words[index])
-            index = path[index]
-        return list(reversed(ans))
-
-
-def calcuate_hamming_distance_equals_one(words: list[str], groups: list[str]) -> list[list[bool]]:
-    results = [[False for _ in range(len(words))] for _ in range(len(words))]
-    for i in range(len(words)):
-        for j in range(i + 1, len(words)):
-            if len(words[i]) != len(words[j]):
+        while queue:
+            u, steps, p = queue.popleft()
+            if u == dst:
+                if ans < 0:
+                    ans = p
+                else:
+                    ans = min(ans, p)
                 continue
 
-            count = 0
-            for k in range(len(words[i])):
-                count += words[i][k] != words[j][k]
-
-            if count != 1:
+            if steps + 1 >= k + 2:
+                continue
+            if ans >= 0 and p > ans:
                 continue
 
-            results[i][j] = results[j][i] = True
-    return results
+            for v in edges.get(u, []):
+                queue.append((v, steps + 1, p + prices[(u, v)]))
+
+        return ans
+
+
+# 1 -> 2 -> 3 -> 4
+#   50   50   50
+# 1 ------> 3 -> 4
+#   120       50
+#
+#   0
+#  / \
+# 1 - 2 - 3
