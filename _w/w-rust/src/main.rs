@@ -1,4 +1,13 @@
-use std::collections::{HashMap, VecDeque};
+use std::collections::HashMap;
+
+fn parse_pair(s: &str) -> (i32, i32) {
+    let (a, b) = s
+        .trim_end()
+        .split_once(' ')
+        .map(|(a, b)| (a.parse::<usize>().unwrap(), b.parse::<usize>().unwrap()))
+        .unwrap();
+    (a as i32, b as i32)
+}
 
 // 2^32 = (2^10)^3 * 4 ~= 10^9 * 4
 fn main() -> std::io::Result<()> {
@@ -6,39 +15,29 @@ fn main() -> std::io::Result<()> {
 
     // Read size.
     std::io::stdin().read_line(&mut buf)?;
-    let (n, _) = buf
-        .trim_end()
-        .split_once(' ')
-        .map(|(a, b)| (a.parse::<usize>().unwrap(), b.parse::<usize>().unwrap()))
-        .unwrap();
+    let (n, _) = parse_pair(&buf);
+    let n = n as usize;
     buf.clear();
 
-    let mut friendships: HashMap<usize, Vec<usize>> = HashMap::new();
+    let mut edges: HashMap<usize, Vec<usize>> = HashMap::new();
     for i in 0..n {
-        friendships.insert(i, vec![]);
+        edges.insert(i, vec![]);
     }
 
     while std::io::stdin().read_line(&mut buf)? != 0 {
-        let (a, b) = buf
-            .trim_end()
-            .split_once(' ')
-            .map(|(a, b)| {
-                (
-                    a.parse::<usize>().unwrap() - 1,
-                    b.parse::<usize>().unwrap() - 1,
-                )
-            })
-            .unwrap();
-        friendships.get_mut(&a).unwrap().push(b);
-        friendships.get_mut(&b).unwrap().push(a);
+        let (a, b) = parse_pair(&buf);
+        let (a, b) = (a as usize - 1, b as usize - 1);
+        edges.get_mut(&a).unwrap().push(b);
+        edges.get_mut(&b).unwrap().push(a);
         buf.clear();
     }
 
-    if let Some(path) = solve(n, friendships) {
+    if let Some(path) = solve(n, edges) {
+        println!("{}", path.len());
         println!(
             "{}",
             path.iter()
-                .map(|i| i.to_string())
+                .map(|i| (i + 1).to_string())
                 .collect::<Vec<String>>()
                 .join(" ")
         );
@@ -49,44 +48,66 @@ fn main() -> std::io::Result<()> {
     Ok(())
 }
 
-fn solve(n: usize, friendships: HashMap<usize, Vec<usize>>) -> Option<Vec<usize>> {
-    let mut teams: Vec<Option<i32>> = vec![None; n];
+#[derive(Clone, Copy, Debug, PartialOrd, PartialEq)]
+enum State {
+    Idle,
+    InProgress,
+    Done,
+}
 
-    for u in 0..n {
-        if teams[u].is_some() {
+fn solve(n: usize, edges: HashMap<usize, Vec<usize>>) -> Option<Vec<usize>> {
+    let mut stack = vec![];
+    let mut states = vec![State::Idle; n];
+    let mut steps = vec![0; n];
+
+    for s in 0..n {
+        if states[s] == State::Done {
             continue;
         }
 
-        let mut queue = VecDeque::new();
-        queue.push_back((0, u));
-        teams[u] = Some(0);
+        assert_eq!(states[s], State::Idle);
 
-        while let Some((team_u, u)) = queue.pop_front() {
-            for &v in &friendships[&u] {
-                let team_v = 1 - team_u;
-                if let Some(old_team_v) = teams[v] {
-                    if team_v != old_team_v {
-                        return None;
-                    }
-                    continue;
+        stack.push((s, 0));
+
+        while let Some((u, i)) = stack.pop() {
+            if i >= edges[&u].len() {
+                states[u] = State::Done;
+                continue;
+            }
+
+            states[u] = State::InProgress;
+            stack.push((u, i + 1));
+
+            let v = edges[&u][i];
+            match states[v] {
+                State::Idle => {
+                    stack.push((v, 0));
+                    steps[v] = steps[u] + 1;
                 }
-
-                teams[v] = Some(team_v);
-                queue.push_back((team_v, v));
+                State::InProgress => {
+                    if steps[u] - steps[v] > 1 {
+                        let mut ans: Vec<usize> = vec![];
+                        ans.push(v);
+                        while let Some((u_prev, _)) = stack.pop() {
+                            if u_prev == v {
+                                break;
+                            }
+                            ans.push(u_prev);
+                        }
+                        ans.push(v);
+                        return Some(ans);
+                    }
+                }
+                State::Done => {}
             }
         }
     }
 
-    Some(teams.iter().map(|x| x.unwrap() as usize + 1).collect())
+    None
 }
 
-// 5 3
-// 1 2
-// 1 3
-// 4 5
-//
-// 1 2 2 1 2
-//
-//   1   4
-//  / \   \
-// 2   3   5
+//   1 - 5
+//  / \ / \
+// 2   3  |
+//  \     /
+//   4 --
