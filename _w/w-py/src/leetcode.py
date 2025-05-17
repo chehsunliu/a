@@ -1,19 +1,28 @@
 class Solution:
-    def lengthOfLongestSubstringKDistinct(self, s: str, k: int) -> int:
-        counts = {}
+    def maxProbability(self, n: int, edges: List[List[int]], succProb: List[float], start_node: int, end_node: int) -> float:
+        probs = {}
+        for i in range(len(edges)):
+            u, v = edges[i]
+            if u not in probs:
+                probs[u] = []
+            if v not in probs:
+                probs[v] = []
 
-        ans = 0
-        l = 0
-        for r in range(len(s)):
-            counts[s[r]] = counts.get(s[r], 0) + 1
-            if len(counts) <= k:
-                ans = max(ans, r - l + 1)
-                continue
+            probs[u].append((v, succProb[i]))
+            probs[v].append((u, succProb[i]))
 
-            while len(counts) > k:
-                counts[s[l]] -= 1
-                if counts[s[l]] == 0:
-                    del counts[s[l]]
-                l += 1
+        ps = [0.0 for _ in range(n)]
+        ps[start_node] = 1.0
+        queue = [(-1.0, start_node)]
 
-        return ans
+        while queue:
+            _, u = heapq.heappop(queue)
+
+            for v, p in probs.get(u, []):
+                if ps[v] is not None and ps[v] >= ps[u] * p:
+                    continue
+
+                ps[v] = ps[u] * p
+                heapq.heappush(queue, (-ps[v], v))
+
+        return ps[end_node]
