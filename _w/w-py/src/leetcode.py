@@ -1,28 +1,48 @@
 class Solution:
-    def maxProbability(self, n: int, edges: List[List[int]], succProb: List[float], start_node: int, end_node: int) -> float:
-        probs = {}
-        for i in range(len(edges)):
-            u, v = edges[i]
-            if u not in probs:
-                probs[u] = []
-            if v not in probs:
-                probs[v] = []
+    def shortestDistance(self, maze: List[List[int]], start: List[int], destination: List[int]) -> int:
+        start = (start[0], start[1])
+        end = (destination[0], destination[1])
 
-            probs[u].append((v, succProb[i]))
-            probs[v].append((u, succProb[i]))
+        def move(u: tuple[int, int], dx: tuple[int, int]) -> tuple[int, int]:
+            return u[0] + dx[0], u[1] + dx[1]
 
-        ps = [0.0 for _ in range(n)]
-        ps[start_node] = 1.0
-        queue = [(-1.0, start_node)]
+        def is_wall(u: tuple[int, int]) -> bool:
+            if u[0] < 0 or u[1] < 0 or u[0] >= len(maze) or u[1] >= len(maze[0]):
+                return True
+
+            return maze[u[0]][u[1]] == 1
+
+        ds = {}
+
+        directions = [
+            (1, 0),
+            (0, 1),
+            (-1, 0),
+            (0, -1),
+        ]
+        queue = []
+        for dx in directions:
+            v = move(start, dx)
+            if is_wall(v):
+                continue
+            heapq.heappush(queue, (0, v, dx))
 
         while queue:
-            _, u = heapq.heappop(queue)
+            steps, u, old_dx = heappop(queue)
 
-            for v, p in probs.get(u, []):
-                if ps[v] is not None and ps[v] >= ps[u] * p:
+            u_next = move(u, old_dx)
+            if not is_wall(u_next):
+                heapq.heappush(queue, (steps + 1, u_next, old_dx))
+
+            else:
+                if u in ds and ds[u] <= steps + 1:
                     continue
 
-                ps[v] = ps[u] * p
-                heapq.heappush(queue, (-ps[v], v))
+                ds[u] = steps + 1
+                for dx in directions:
+                    if is_wall(move(u, dx)):
+                        continue
 
-        return ps[end_node]
+                    heapq.heappush(queue, (steps, u, dx))
+
+        return ds[end] if end in ds else -1
