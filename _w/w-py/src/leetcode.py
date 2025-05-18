@@ -1,14 +1,11 @@
 class Solution:
-    def largestUniqueNumber(self, nums: List[int]) -> int:
+    def countElements(self, arr: List[int]) -> int:
         m = {}
-        for v in nums:
+        for v in arr:
             m[v] = m.get(v, 0) + 1
 
-        ans = -1
-        for k, v in m.items():
-            if v > 1:
-                continue
+        count = 0
+        for v in arr:
+            count += (v + 1) in m
 
-            ans = max(ans, k)
-
-        return ans
+        return count
