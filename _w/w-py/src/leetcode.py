@@ -1,16 +1,18 @@
 class Solution:
-    def groupStrings(self, strings: List[str]) -> List[List[str]]:
-        ans = {}
+    def smallestCommonElement(self, mat: List[List[int]]) -> int:
+        m = {}
+        for i in range(len(mat)):
+            for v in mat[i]:
+                m[v] = m.get(v, 0) + 1
 
-        for word in strings:
-            v = 0
-            offset = ord(word[0]) - ord('a')
-            for c in word:
-                v = 26 * v + (ord(c) - ord('a') + 26 - offset) % 26
+        ans = None
+        for k, v in m.items():
+            if v < len(mat):
+                continue
 
-            k = len(word), v
-            if k not in ans:
-                ans[k] = []
-            ans[k].append(word)
+            if ans is None:
+                ans = k
+            else:
+                ans = min(ans, k)
 
-        return list(ans.values())
+        return ans if ans is not None else -1
