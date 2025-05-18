@@ -1,15 +1,25 @@
 class Solution:
-    def canPermutePalindrome(self, s: str) -> bool:
-        counts = {}
-        for c in s:
-            counts[c] = counts.get(c, 0) + 1
+    def areSentencesSimilar(self, sentence1: List[str], sentence2: List[str], similarPairs: List[List[str]]) -> bool:
+        if len(sentence1) != len(sentence2):
+            return False
 
-        if len(s) % 2 == 0:
-            for count in counts.values():
-                if count % 2 == 1:
-                    return False
+        m = {}
+        for x, y in similarPairs:
+            if x not in m:
+                m[x] = set()
+            if y not in m:
+                m[y] = set()
+            m[x].add(y)
+            m[y].add(x)
 
-            return True
+        for i in range(len(sentence1)):
+            w1, w2 = sentence1[i], sentence2[i]
+            if w1 == w2:
+                continue
 
-        count_odds = sum([count % 2 == 1 for count in counts.values()])
-        return count_odds == 1
+            if w1 in m and w2 in m[w1]:
+                continue
+
+            return False
+
+        return True
