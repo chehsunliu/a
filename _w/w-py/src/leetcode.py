@@ -1,21 +1,12 @@
 class Solution:
-    def numKLenSubstrNoRepeats(self, s: str, k: int) -> int:
-        l = 0
-        cs = set()
-        ans = 0
-        for r in range(len(s)):
-            if len(cs) < k and s[r] not in cs:
-                cs.add(s[r])
-                if len(cs) == k:
-                    ans += 1
-                continue
+    def smallestIndex(self, nums: List[int]) -> int:
+        for i in range(len(nums)):
+            v = nums[i]
+            s = 0
+            while v > 0:
+                s += v % 10
+                v //= 10
+            if s == i:
+                return i
 
-            while len(cs) >= k or s[r] in cs:
-                cs.remove(s[l])
-                l += 1
-
-            cs.add(s[r])
-            if len(cs) == k:
-                ans += 1
-
-        return ans
+        return -1
