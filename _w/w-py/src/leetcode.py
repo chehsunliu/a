@@ -1,11 +1,16 @@
 class Solution:
-    def countElements(self, arr: List[int]) -> int:
-        m = {}
-        for v in arr:
-            m[v] = m.get(v, 0) + 1
+    def groupStrings(self, strings: List[str]) -> List[List[str]]:
+        ans = {}
 
-        count = 0
-        for v in arr:
-            count += (v + 1) in m
+        for word in strings:
+            v = 0
+            offset = ord(word[0]) - ord('a')
+            for c in word:
+                v = 26 * v + (ord(c) - ord('a') + 26 - offset) % 26
 
-        return count
+            k = len(word), v
+            if k not in ans:
+                ans[k] = []
+            ans[k].append(word)
+
+        return list(ans.values())
