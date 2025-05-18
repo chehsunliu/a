@@ -1,31 +1,21 @@
 class Solution:
-    def findMaxConsecutiveOnes(self, nums: List[int]) -> int:
+    def numKLenSubstrNoRepeats(self, s: str, k: int) -> int:
         l = 0
-        segments = []
-        ans = 1
+        cs = set()
+        ans = 0
+        for r in range(len(s)):
+            if len(cs) < k and s[r] not in cs:
+                cs.add(s[r])
+                if len(cs) == k:
+                    ans += 1
+                continue
 
-        for i in range(len(nums)):
-            if i == l:
-                if nums[i] == 0:
-                    l += 1
+            while len(cs) >= k or s[r] in cs:
+                cs.remove(s[l])
+                l += 1
 
-            else:
-                if nums[i] == 0:
-                    segments.append([l, i])
-                    l = i + 1
-
-        if l != len(nums):
-            segments.append([l, len(nums)])
-
-        for seg in segments:
-            seg_length = seg[1] - seg[0]
-            ans = max(ans, seg_length)
-            if seg_length < len(nums):
-                ans = max(ans, seg_length + 1)
-
-        for i in range(len(segments) - 1):
-            seg1, seg2 = segments[i], segments[i + 1]
-            if seg1[1] + 1 == seg2[0]:
-                ans = max(ans, seg2[1] - seg1[0])
+            cs.add(s[r])
+            if len(cs) == k:
+                ans += 1
 
         return ans
