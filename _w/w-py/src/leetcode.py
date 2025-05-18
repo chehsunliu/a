@@ -8,24 +8,26 @@ class Solution:
         parents = {}
 
         for a in range(n):
-            children[a] = []
-            parents[a] = []
+            children[a] = 0
+            parents[a] = 0
+
+        celebrity_candidates = {0}
+
+        for b in range(1, n):
+            if knows(0, b):
+                celebrity_candidates.add(b)
 
         for a in range(n):
-            for b in range(a + 1, n):
-                if knows(a, b):
-                    children[a].append(b)
-                    parents[b].append(a)
-                if knows(b, a):
-                    parents[a].append(b)
-                    children[b].append(a)
+            for b in list(celebrity_candidates):
+                if a == b:
+                    continue
 
-        for k, v in parents.items():
-            if len(v) < n - 1:
-                continue
+                if not knows(a, b):
+                    celebrity_candidates.remove(b)
 
-            if len(children[k]) > 0:
-                continue
+        for a in celebrity_candidates:
+            count = sum([knows(a, b) for b in range(n) if a != b])
+            if count == 0:
+                return a
 
-            return k
         return -1
