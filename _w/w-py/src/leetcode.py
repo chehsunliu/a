@@ -1,18 +1,31 @@
-class Solution:
-    def smallestCommonElement(self, mat: List[List[int]]) -> int:
-        m = {}
-        for i in range(len(mat)):
-            for v in mat[i]:
-                m[v] = m.get(v, 0) + 1
+# The knows API is already defined for you.
+# return a bool, whether a knows b
+# def knows(a: int, b: int) -> bool:
 
-        ans = None
-        for k, v in m.items():
-            if v < len(mat):
+class Solution:
+    def findCelebrity(self, n: int) -> int:
+        children = {}
+        parents = {}
+
+        for a in range(n):
+            children[a] = []
+            parents[a] = []
+
+        for a in range(n):
+            for b in range(a + 1, n):
+                if knows(a, b):
+                    children[a].append(b)
+                    parents[b].append(a)
+                if knows(b, a):
+                    parents[a].append(b)
+                    children[b].append(a)
+
+        for k, v in parents.items():
+            if len(v) < n - 1:
                 continue
 
-            if ans is None:
-                ans = k
-            else:
-                ans = min(ans, k)
+            if len(children[k]) > 0:
+                continue
 
-        return ans if ans is not None else -1
+            return k
+        return -1
