@@ -1,14 +1,15 @@
 class Solution:
-    def anagramMappings(self, nums1: List[int], nums2: List[int]) -> List[int]:
-        indices2 = {}
-        for j in range(len(nums2)):
-            if nums2[j] not in indices2:
-                indices2[nums2[j]] = set()
-            indices2[nums2[j]].add(j)
+    def canPermutePalindrome(self, s: str) -> bool:
+        counts = {}
+        for c in s:
+            counts[c] = counts.get(c, 0) + 1
 
-        ans = [None for _ in range(len(nums1))]
-        for i in range(len(nums1)):
-            js = indices2[nums1[i]]
-            ans[i] = js.pop()
+        if len(s) % 2 == 0:
+            for count in counts.values():
+                if count % 2 == 1:
+                    return False
 
-        return ans
+            return True
+
+        count_odds = sum([count % 2 == 1 for count in counts.values()])
+        return count_odds == 1
