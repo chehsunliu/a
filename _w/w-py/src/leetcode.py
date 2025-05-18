@@ -4,30 +4,22 @@
 
 class Solution:
     def findCelebrity(self, n: int) -> int:
-        children = {}
-        parents = {}
-
-        for a in range(n):
-            children[a] = 0
-            parents[a] = 0
-
-        celebrity_candidates = {0}
+        celebrity_candidate = 0
 
         for b in range(1, n):
-            if knows(0, b):
-                celebrity_candidates.add(b)
+            if not knows(celebrity_candidate, b):
+                continue
+
+            celebrity_candidate = b
 
         for a in range(n):
-            for b in list(celebrity_candidates):
-                if a == b:
-                    continue
+            if a == celebrity_candidate:
+                continue
 
-                if not knows(a, b):
-                    celebrity_candidates.remove(b)
+            if knows(celebrity_candidate, a):
+                return -1
 
-        for a in celebrity_candidates:
-            count = sum([knows(a, b) for b in range(n) if a != b])
-            if count == 0:
-                return a
+            if not knows(a, celebrity_candidate):
+                return -1
 
-        return -1
+        return celebrity_candidate
