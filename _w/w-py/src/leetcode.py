@@ -31,7 +31,7 @@ class Solution:
                     continue
                 if grid[v[0]][v[1]] == 1:
                     continue
-                if ds[v[0]][v[1]] is not None and ds[v[0]][v[1]] <= ds[u[0]][u[1]]:
+                if ds[v[0]][v[1]] is not None and ds[v[0]][v[1]] <= ds[u[0]][u[1]] + 1:
                     continue
                 ds[v[0]][v[1]] = ds[u[0]][u[1]] + 1
                 heapq.heappush(queue, (ds[v[0]][v[1]], v))
