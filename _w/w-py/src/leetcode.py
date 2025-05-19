@@ -1,25 +1,13 @@
-# The knows API is already defined for you.
-# return a bool, whether a knows b
-# def knows(a: int, b: int) -> bool:
-
 class Solution:
-    def findCelebrity(self, n: int) -> int:
-        celebrity_candidate = 0
+    def triangleType(self, nums: List[int]) -> str:
+        a, b, c = nums
+        if a == b == c:
+            return "equilateral"
 
-        for b in range(1, n):
-            if not knows(celebrity_candidate, b):
-                continue
+        if a + b <= c or a + c <= b or b + c <= a:
+            return "none"
 
-            celebrity_candidate = b
+        if a == b or b == c or a == c:
+            return "isosceles"
 
-        for a in range(n):
-            if a == celebrity_candidate:
-                continue
-
-            if knows(celebrity_candidate, a):
-                return -1
-
-            if not knows(a, celebrity_candidate):
-                return -1
-
-        return celebrity_candidate
+        return "scalene"
