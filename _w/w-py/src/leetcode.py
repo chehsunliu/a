@@ -1,46 +1,25 @@
-mapping = {"A": 0, "T": 1, "C": 2, "G": 3}
-
-
 class Solution:
-    def minMutation(self, startGene: str, endGene: str, bank: List[str]) -> int:
-        bank_set = {convert(s) for s in bank}
-        start_gene = convert(startGene)
-        end_gene = convert(endGene)
+    def canReach(self, arr: List[int], start: int) -> bool:
+        visited = [False for _ in range(len(arr))]
 
         queue = deque()
-        queue.append((0, start_gene))
+        queue.append(start)
 
-        ds = {start_gene: 0}
+        visited[start] = True
 
+        ans = False
         while queue:
-            steps, gene = queue.popleft()
+            i = queue.popleft()
+            if arr[i] == 0:
+                ans = True
+                break
 
-            tmp = gene
-            for i in range(7, -1, -1):
-                symbol = tmp % 4
-                tmp //= 4
-                for j in range(4):
-                    new_gene = gene - (symbol - j) * pow(4, 8 - i - 1)
-                    if new_gene not in bank_set:
-                        continue
-                    if new_gene in ds and ds[new_gene] <= steps + 1:
-                        continue
+            for j in [i + arr[i], i - arr[i]]:
+                if j < 0 or j >= len(arr):
+                    continue
+                if visited[j]:
+                    continue
+                visited[j] = True
+                queue.append(j)
 
-                    ds[new_gene] = steps + 1
-                    queue.append((ds[new_gene], new_gene))
-
-        return ds[end_gene] if end_gene in ds else -1
-
-
-def convert(s: str):
-    result = 0
-    for c in s:
-        result = result * 4 + mapping[c]
-    return result
-
-# AACCGGTT
-# AAACGGTA
-#
-# AACCGGTA
-# AACCGCTA
-# AAACGGTA
+        return ans
