@@ -1,30 +1,26 @@
 class Solution:
-    def isBipartite(self, graph: List[List[int]]) -> bool:
-        groups = [None for _ in range(len(graph))]
+    def validTree(self, n: int, edges: List[List[int]]) -> bool:
+        neighbors = [[] for _ in range(n)]
+        for a, b in edges:
+            neighbors[a].append(b)
+            neighbors[b].append(a)
 
-        for i in range(len(groups)):
-            if groups[i] is not None:
-                continue
-            queue = deque()
-            queue.append(i)
-            groups[i] = 0
-            while queue:
-                u = queue.popleft()
-                for v in graph[u]:
-                    if groups[v] is not None and groups[v] != 1 - groups[u]:
-                        return False
+        parents = [None for _ in range(n)]
 
-                    if groups[v] is not None:
-                        continue
+        queue = deque()
+        queue.append(0)
 
-                    groups[v] = 1 - groups[u]
-                    queue.append(v)
+        while queue:
+            u = queue.popleft()
 
-        return True
+            for v in neighbors[u]:
+                if parents[u] is not None and v == parents[u]:
+                    continue
 
+                if parents[v] is not None:
+                    return False
 
-#
-#  0   1 2 3 4
-#   \ / \ \|/
-#    5   6 7
-#
+                parents[v] = u
+                queue.append(v)
+
+        return len([p for p in parents if p is None]) == 1
