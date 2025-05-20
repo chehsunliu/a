@@ -48,8 +48,11 @@ fn solve(n: usize, edges: HashMap<usize, Vec<(usize, usize)>>) -> Vec<usize> {
     queue.push(Reverse((0, 0)));
     ds[0] = 0;
 
-    while let Some(Reverse((_, u))) = queue.pop() {
+    while let Some(Reverse((d_old, u))) = queue.pop() {
         let d = ds[u];
+        if d < d_old {
+            continue;
+        }
         if let Some(vs) = edges.get(&u) {
             for &(v, weight) in vs {
                 if ds[v] <= d + weight {
