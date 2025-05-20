@@ -1,13 +1,4 @@
-use std::collections::HashMap;
-
-fn parse_pair(s: &str) -> (i32, i32) {
-    let (a, b) = s
-        .trim_end()
-        .split_once(' ')
-        .map(|(a, b)| (a.parse::<usize>().unwrap(), b.parse::<usize>().unwrap()))
-        .unwrap();
-    (a as i32, b as i32)
-}
+use std::collections::{HashMap, VecDeque};
 
 // 2^32 = (2^10)^3 * 4 ~= 10^9 * 4
 fn main() -> std::io::Result<()> {
@@ -15,99 +6,172 @@ fn main() -> std::io::Result<()> {
 
     // Read size.
     std::io::stdin().read_line(&mut buf)?;
-    let (n, _) = parse_pair(&buf);
-    let n = n as usize;
     buf.clear();
 
-    let mut edges: HashMap<usize, Vec<usize>> = HashMap::new();
-    for i in 0..n {
-        edges.insert(i, vec![]);
-    }
+    let mut labyrinth: Vec<Vec<char>> = vec![];
 
     while std::io::stdin().read_line(&mut buf)? != 0 {
-        let (a, b) = parse_pair(&buf);
-        let (a, b) = (a as usize - 1, b as usize - 1);
-        edges.get_mut(&a).unwrap().push(b);
-        edges.get_mut(&b).unwrap().push(a);
+        labyrinth.push(buf.trim().chars().collect());
         buf.clear();
     }
 
-    if let Some(path) = solve(n, edges) {
+    if let Some(path) = solve(labyrinth) {
+        println!("YES");
         println!("{}", path.len());
-        println!(
-            "{}",
-            path.iter()
-                .map(|i| (i + 1).to_string())
-                .collect::<Vec<String>>()
-                .join(" ")
-        );
+        println!("{path}");
     } else {
-        println!("IMPOSSIBLE");
+        println!("NO");
     }
 
     Ok(())
 }
 
-#[derive(Clone, Copy, Debug, PartialOrd, PartialEq)]
-enum State {
-    Idle,
-    InProgress,
-    Done,
-}
+fn solve(labyrinth: Vec<Vec<char>>) -> Option<String> {
+    let exits = find_exits(&labyrinth);
 
-fn solve(n: usize, edges: HashMap<usize, Vec<usize>>) -> Option<Vec<usize>> {
-    let mut stack = vec![];
-    let mut states = vec![State::Idle; n];
-    let mut steps = vec![0; n];
+    let player_routes = find_escape_routes('A', &labyrinth, &exits, false);
+    let monster_routes = find_escape_routes('M', &labyrinth, &exits, true);
 
-    for s in 0..n {
-        if states[s] == State::Done {
+    for exit in &exits {
+        if !player_routes.contains_key(exit) {
             continue;
         }
 
-        assert_eq!(states[s], State::Idle);
+        let (player_distance, player_path) = player_routes.get(exit).unwrap();
 
-        stack.push((s, 0));
+        if !monster_routes.contains_key(exit) {
+            return Some(player_path.as_deref().unwrap().to_string());
+        }
 
-        while let Some((u, i)) = stack.pop() {
-            if i >= edges[&u].len() {
-                states[u] = State::Done;
-                continue;
-            }
-
-            states[u] = State::InProgress;
-            stack.push((u, i + 1));
-
-            let v = edges[&u][i];
-            match states[v] {
-                State::Idle => {
-                    stack.push((v, 0));
-                    steps[v] = steps[u] + 1;
-                }
-                State::InProgress => {
-                    if steps[u] - steps[v] > 1 {
-                        let mut ans: Vec<usize> = vec![];
-                        ans.push(v);
-                        while let Some((u_prev, _)) = stack.pop() {
-                            if u_prev == v {
-                                break;
-                            }
-                            ans.push(u_prev);
-                        }
-                        ans.push(v);
-                        return Some(ans);
-                    }
-                }
-                State::Done => {}
-            }
+        let (monster_distance, _) = monster_routes.get(exit).unwrap();
+        if player_distance < monster_distance {
+            return Some(player_path.as_deref().unwrap().to_string());
         }
     }
 
     None
 }
 
-//   1 - 5
-//  / \ / \
-// 2   3  |
-//  \     /
-//   4 --
+fn find_escape_routes(
+    src_char: char,
+    labyrinth: &Vec<Vec<char>>,
+    exits: &Vec<(usize, usize)>,
+    distance_only: bool,
+) -> HashMap<(usize, usize), (usize, Option<String>)> {
+    let mut routes = HashMap::new();
+
+    let mut distances: Vec<Vec<Option<usize>>> =
+        vec![vec![None; labyrinth[0].len()]; labyrinth.len()];
+    let mut directions: Vec<Vec<Option<(i32, i32)>>> =
+        vec![vec![None; labyrinth[0].len()]; labyrinth.len()];
+
+    let mut queue = VecDeque::new();
+    for i in 0..labyrinth.len() {
+        for j in 0..labyrinth[0].len() {
+            if labyrinth[i][j] != src_char {
+                continue;
+            }
+
+            queue.push_back((i, j));
+            distances[i][j] = Some(0);
+        }
+    }
+
+    let offsets = vec![(1, 0), (0, 1), (-1, 0), (0, -1)];
+
+    while let Some(u) = queue.pop_front() {
+        let distance_u = distances[u.0][u.1].unwrap();
+        for &offset in &offsets {
+            let v = (u.0 as i32 + offset.0, u.1 as i32 + offset.1);
+            if v.0 < 0
+                || v.1 < 0
+                || v.0 >= labyrinth.len() as i32
+                || v.1 >= labyrinth[0].len() as i32
+            {
+                continue;
+            }
+            let v = (v.0 as usize, v.1 as usize);
+            if labyrinth[v.0][v.1] == '#' {
+                continue;
+            }
+            if distances[v.0][v.1].is_some() && distances[v.0][v.1].unwrap() <= distance_u + 1 {
+                continue;
+            }
+            distances[v.0][v.1] = Some(distance_u + 1);
+            directions[v.0][v.1] = Some(offset);
+            queue.push_back(v);
+        }
+    }
+
+    for e in exits {
+        if let Some(d) = distances[e.0][e.1] {
+            let path = if distance_only {
+                None
+            } else {
+                Some(construct_path(*e, &distances, &directions))
+            };
+            routes.insert(*e, (d, path));
+        }
+    }
+
+    routes
+}
+
+fn construct_path(
+    end: (usize, usize),
+    distances: &Vec<Vec<Option<usize>>>,
+    directions: &Vec<Vec<Option<(i32, i32)>>>,
+) -> String {
+    let mut s = String::new();
+
+    let mut u = end;
+    while distances[u.0][u.1].unwrap() != 0 {
+        let offset = directions[u.0][u.1].unwrap();
+        match offset {
+            (1, 0) => s.push('D'),
+            (0, 1) => s.push('R'),
+            (-1, 0) => s.push('U'),
+            (0, -1) => s.push('L'),
+            _ => unreachable!(),
+        }
+        u = (
+            (u.0 as i32 - offset.0) as usize,
+            (u.1 as i32 - offset.1) as usize,
+        );
+    }
+
+    s.chars().rev().collect::<String>()
+}
+
+fn find_exits(labyrinth: &Vec<Vec<char>>) -> Vec<(usize, usize)> {
+    let mut exits: Vec<(usize, usize)> = vec![];
+
+    for j in 0..labyrinth[0].len() {
+        if labyrinth[0][j] == '.' || labyrinth[0][j] == 'A' {
+            exits.push((0, j))
+        }
+        if labyrinth[labyrinth.len() - 1][j] == '.' || labyrinth[labyrinth.len() - 1][j] == 'A' {
+            exits.push((labyrinth.len() - 1, j))
+        }
+    }
+
+    for i in 0..labyrinth.len() {
+        if labyrinth[i][0] == '.' || labyrinth[i][0] == 'A' {
+            exits.push((i, 0))
+        }
+        if labyrinth[i][labyrinth[0].len() - 1] == '.'
+            || labyrinth[i][labyrinth[0].len() - 1] == 'A'
+        {
+            exits.push((i, labyrinth[0].len() - 1))
+        }
+    }
+
+    exits
+}
+
+// 5 8
+// ########
+// #M..A..#
+// #.#.M#.#
+// #M#..#..
+// #.######
