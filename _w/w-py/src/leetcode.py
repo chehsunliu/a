@@ -1,36 +1,48 @@
 class Solution:
-    def closedIsland(self, grid: List[List[int]]) -> int:
-        group_no = 0
-        free_groups = set()
-        group_map = [[None for _ in range(len(grid[0]))] for _ in range(len(grid))]
+    def pacificAtlantic(self, heights: List[List[int]]) -> List[List[int]]:
+        def f(nodes: list[tuple[int, int]]):
+            visited = [[False for _ in range(len(heights[0]))] for _ in range(len(heights))]
 
-        for i in range(len(grid)):
-            for j in range(len(grid[0])):
-                if grid[i][j] == 1 or group_map[i][j] is not None:
-                    continue
+            queue = deque()
+            for u in nodes:
+                queue.append(u)
+                visited[u[0]][u[1]] = True
 
-                queue = deque()
-                queue.append((i, j))
-                group_map[i][j] = group_no
+            while queue:
+                u = queue.popleft()
 
-                while queue:
-                    u = queue.popleft()
+                offsets = [
+                    (1, 0),
+                    (-1, 0),
+                    (0, 1),
+                    (0, -1),
+                ]
+                for offset in offsets:
+                    v = u[0] + offset[0], u[1] + offset[1]
+                    if v[0] < 0 or v[1] < 0 or v[0] >= len(heights) or v[1] >= len(heights[0]):
+                        continue
+                    if heights[v[0]][v[1]] < heights[u[0]][u[1]] or visited[v[0]][v[1]]:
+                        continue
+                    visited[v[0]][v[1]] = True
+                    queue.append(v)
 
-                    offsets = [
-                        (1, 0),
-                        (-1, 0),
-                        (0, 1),
-                        (0, -1),
-                    ]
-                    for offset in offsets:
-                        v = u[0] + offset[0], u[1] + offset[1]
-                        if v[0] < 0 or v[1] < 0 or v[0] >= len(grid) or v[1] >= len(grid[0]):
-                            free_groups.add(group_no)
-                            continue
-                        if grid[v[0]][v[1]] == 1 or group_map[v[0]][v[1]] is not None:
-                            continue
-                        group_map[v[0]][v[1]] = group_no
-                        queue.append(v)
+            return visited
 
-                group_no += 1
-        return group_no - len(free_groups)
+        nodes1, nodes2 = [], []
+        for i in range(len(heights)):
+            nodes1.append((i, 0))
+            nodes2.append((i, len(heights[0]) - 1))
+        for j in range(len(heights[0])):
+            nodes1.append((0, j))
+            nodes2.append((len(heights) - 1, j))
+
+        visited1 = f(nodes1)
+        visited2 = f(nodes2)
+
+        ans = []
+        for i in range(len(heights)):
+            for j in range(len(heights[0])):
+                if visited1[i][j] and visited2[i][j]:
+                    ans.append((i, j))
+
+        return ans
