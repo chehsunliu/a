@@ -1,8 +1,13 @@
 class Solution:
-    def findSmallestSetOfVertices(self, n: int, edges: List[List[int]]) -> List[int]:
-        parents = [0 for _ in range(n)]
+    def maximalNetworkRank(self, n: int, roads: List[List[int]]) -> int:
+        edges = [set() for _ in range(n)]
+        for a, b in roads:
+            edges[a].add(b)
+            edges[b].add(a)
 
-        for u, v in edges:
-            parents[v] += 1
+        ans = 0
+        for a in range(n):
+            for b in range(a + 1, n):
+                ans = max(ans, len(edges[a]) + len(edges[b]) - (b in edges[a]))
 
-        return [u for u, count in enumerate(parents) if count == 0]
+        return ans
