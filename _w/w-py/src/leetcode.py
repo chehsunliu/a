@@ -1,26 +1,46 @@
 class Solution:
-    def validTree(self, n: int, edges: List[List[int]]) -> bool:
-        neighbors = [[] for _ in range(n)]
-        for a, b in edges:
-            neighbors[a].append(b)
-            neighbors[b].append(a)
+    def accountsMerge(self, accounts: List[List[str]]) -> List[List[str]]:
+        labels = {}
+        edges = {}
+        nodes = set()
+        for items in accounts:
+            name, emails = items[0], items[1:]
 
-        parents = [None for _ in range(n)]
+            for i in range(1, len(emails)):
+                e1, e2 = emails[i - 1], emails[i]
+                if e1 not in edges:
+                    edges[e1] = []
+                if e2 not in edges:
+                    edges[e2] = []
+                edges[e1].append(e2)
+                edges[e2].append(e1)
 
-        queue = deque()
-        queue.append(0)
+            for e in emails:
+                labels[e] = name
+                nodes.add(e)
 
-        while queue:
-            u = queue.popleft()
+        visited = set()
+        groups = []
+        for email in nodes:
+            if email in visited:
+                continue
 
-            for v in neighbors[u]:
-                if parents[u] is not None and v == parents[u]:
-                    continue
+            queue = deque()
+            queue.append(email)
+            visited.add(email)
 
-                if parents[v] is not None:
-                    return False
+            group = []
+            group.append(email)
 
-                parents[v] = u
-                queue.append(v)
+            while queue:
+                u = queue.popleft()
+                for v in edges.get(u, []):
+                    if v in visited:
+                        continue
+                    visited.add(v)
+                    group.append(v)
+                    queue.append(v)
 
-        return len([p for p in parents if p is None]) == 1
+            groups.append([labels[email]] + sorted(group))
+
+        return groups
