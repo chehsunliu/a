@@ -1,33 +1,54 @@
+# Definition for a binary tree node.
+# class TreeNode:
+#     def __init__(self, x):
+#         self.val = x
+#         self.left = None
+#         self.right = None
+
 class Solution:
-    def isZeroArray(self, nums: List[int], queries: List[List[int]]) -> bool:
-        ds = [0 for _ in range(len(nums) + 1)]
-        for l, r in queries:
-            ds[l] += 1
-            ds[r + 1] -= 1
+    def distanceK(self, root: TreeNode, target: TreeNode, k: int) -> List[int]:
+        root.parent = None
+        visited = set()
 
-        d, count = 0, 0
-        for i in range(len(nums)):
-            d += ds[i]
-            count += nums[i] <= d
+        queue = deque()
+        queue.append(root)
+        visited.add(root.val)
 
-        return count == len(nums)
+        start_node = None
 
-# 0 1
-# 0 4
-# 1 2
-# 2 5
+        while queue:
+            node = queue.popleft()
+            if node.val == target.val:
+                start_node = node
 
-# 0 1
-# 1 2
-# 0 4
-# 2 5
+            vs = [node.left, node.right]
+            for v in vs:
+                if v is None or v.val in visited:
+                    continue
+                v.parent = node
+                visited.add(v.val)
+                queue.append(v)
 
-# 11 22 33 44 55 66 77 88
-# +2 +1 +1
-#       -1 -1    -1 -1
+        assert start_node
 
-#  4  3  2  1
-# +1 +1
-#          -1 -1
-#  1  2  2  1
-#  3  1  0  0
+        ds = {}
+
+        queue.append(start_node)
+        ds[start_node.val] = 0
+        ans = []
+
+        while queue:
+            node = queue.popleft()
+            d = ds[node.val]
+            if d == k:
+                ans.append(node.val)
+
+            vs = [node.parent, node.left, node.right]
+            for v in vs:
+                if v is None or (v.val in ds and ds[v.val] <= d + 1):
+                    continue
+
+                ds[v.val] = d + 1
+                queue.append(v)
+
+        return ans
