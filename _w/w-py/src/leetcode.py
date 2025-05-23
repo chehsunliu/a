@@ -1,38 +1,49 @@
+
 class Solution:
-    def maxRemoval(self, nums: List[int], queries: List[List[int]]) -> int:
-        queries = sorted(queries)
-        hp = []
-        ops, j = 0, 0
-        delta = [0] * (len(nums) + 1)
+    def equationsPossible(self, equations: List[str]) -> bool:
+        s = "abcdefghijklmnopqrstuvwxyz"
 
-        for i, num in enumerate(nums):
-            ops += delta[i]
-            while j < len(queries) and queries[j][0] == i:
-                heapq.heappush(hp, -queries[j][1])
-                j += 1
-            while ops < num and hp and (-hp[0]) >= i:
-                ops += 1
-                delta[-heapq.heappop(hp) + 1] -= 1
-            if ops < num:
-                return -1
+        edges = {}
+        for c in s:
+            edges[c] = set()
 
-        return len(hp)
+        pairs = []
+        for eq in equations:
+            c1, c2 = eq[0], eq[3]
+            symbol = eq[1]
+            if symbol == "=":
+                edges[c1].add(c2)
+                edges[c2].add(c1)
+            else:
+                pairs.append((c1, c2))
 
-#  2  0  2
-# +2 +1
-#       -1 -2
-#  2  3  2  0
+        groups = {}
+        g = 0
+        for c in s:
+            if c in groups:
+                continue
 
-# 1 1 1 1
-#
-# 0 2
-# 1 3
-# 1 3
-# 1 2
+            queue = deque()
+            queue.append(c)
+            groups[c] = g
 
-# 1 1 4 3 1
-#
-# 0 1
-# 0 2
-# 2 5
-# 2 4
+            while queue:
+                u = queue.popleft()
+                if u not in edges:
+                    continue
+
+                for v in edges[u]:
+                    if v in groups:
+                        continue
+                    groups[v] = g
+                    queue.append(v)
+
+            g += 1
+
+        for a, b in pairs:
+            if groups[a] == groups[b]:
+                return False
+
+        return True
+
+# a != b, b != c, c != a
