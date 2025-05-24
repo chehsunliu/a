@@ -1,46 +1,50 @@
 class Solution:
-    def assignEdgeWeights(self, edges: List[List[int]]) -> int:
+    def maxSubstrings(self, word: str) -> int:
         m = {}
-        for u, v in edges:
-            if u not in m:
-                m[u] = []
-            if v not in m:
-                m[v] = []
-            m[u].append(v)
-            m[v].append(u)
+        ps = [None for _ in range(len(word))]
+        for i, c in enumerate(word):
+            if c not in m:
+                m[c] = deque()
+                m[c].append(i)
+                continue
 
-        depth = 0
-        visited = set()
-        def f(u, d):
-            nonlocal m, depth
+            if len(m[c]) > 0:
+                while m[c] and i - m[c][0] + 1 >= 4:
+                    ps[m[c].popleft()] = i
+                m[c].append(i)
+            else:
+                assert False
 
-            z = False
-            for v in m[u]:
-                if v in visited:
-                    continue
-                z = True
-                visited.add(v)
-                f(v, d + 1)
-            if not z:
-                depth = max(depth, d)
-        visited.add(1)
-        f(1, 0)
+        count = 0
+        prev_i = None
+        # print(m)
+        # print(ps)
+        for i in range(len(ps)):
+            if prev_i is None:
+                if ps[i] is not None:
+                    prev_i = i
+            else:
+                if ps[prev_i] == i:
+                    count += 1
+                    prev_i = None
+                else:
+                    if ps[i] is not None and ps[i] < ps[prev_i]:
+                        prev_i = i
+        return count
 
-        ans = 0
-        d1 = depth
-        v1 = depth
-        d2 = 1
-        v2 = 1
 
-        for _ in range((depth + 1) // 2):
-            ans += v1 // v2
-            v1 = v1 * (d1 - 1) * (d1 - 2)
-            v2 = v2 * (d2 + 1) * (d2 + 2)
-            d1 -= 2
-            d2 += 2
-        return ans % 1000000007
+# 0123456
+# acbccca
+# 64xxxxx
 
-# 10  10 9 8  10 9 8 7 6   10 9 8 7 6 5 4
-# 1   1 2 3   1 2 3 4 5     1 2 3 4 5 6 7
-# 7
-# 3
+# 0123456789
+# abcdeafdef
+# 5xx78x9xxx
+
+# 0123456
+# aaaeaaa
+# 456xxxx
+
+# 0123456789
+# abeaebddae
+# 3598
