@@ -1,15 +1,28 @@
 class Solution:
-    def minCuttingCost(self, n: int, m: int, k: int) -> int:
-        if n <= k and m <= k:
-            return 0
+    def resultingString(self, s: str) -> str:
+        if len(s) < 2:
+            return s
 
-        ans = 0
-        if n > k:
-            ans += f(n, k)
-        if m > k:
-            ans += f(m, k)
-        return ans
+        stack = []
+        for c in s:
+            if len(stack) == 0:
+                stack.append(c)
+                continue
+
+            if f(stack[-1], c):
+                stack.pop()
+                continue
+
+            stack.append(c)
+
+        return "".join(stack)
 
 
-def f(x: int, k: int) -> int:
-    return (x - k) * k
+def f(c1: str, c2: str) -> bool:
+    if abs(ord(c1) - ord(c2)) == 1:
+        return True
+
+    if (c1 == "a" and c2 == "z") or (c1 == "z" and c2 == "a"):
+        return True
+
+    return False
