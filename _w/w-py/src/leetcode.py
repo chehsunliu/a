@@ -1,28 +1,44 @@
 class Solution:
-    def resultingString(self, s: str) -> str:
-        if len(s) < 2:
-            return s
+    def smallestEquivalentString(self, s1: str, s2: str, baseStr: str) -> str:
+        edges = {}
+        for c1, c2 in zip(s1, s2):
+            if c1 not in edges:
+                edges[c1] = []
+            if c2 not in edges:
+                edges[c2] = []
+            edges[c1].append(c2)
+            edges[c2].append(c1)
 
-        stack = []
-        for c in s:
-            if len(stack) == 0:
-                stack.append(c)
+        cs = [chr(i + ord('a')) for i in range(26)]
+
+        labels = {}
+        label = 0
+
+        for c in cs:
+            if c in labels:
                 continue
 
-            if f(stack[-1], c):
-                stack.pop()
-                continue
+            queue = deque()
+            queue.append(c)
+            labels[c] = label
 
-            stack.append(c)
+            while queue:
+                u = queue.popleft()
+                for v in edges.get(u, []):
+                    if v in labels:
+                        continue
 
-        return "".join(stack)
+                    labels[v] = label
+                    queue.append(v)
 
+            label += 1
 
-def f(c1: str, c2: str) -> bool:
-    if abs(ord(c1) - ord(c2)) == 1:
-        return True
+        smallest = ['z' for _ in range(label)]
+        for k, v in labels.items():
+            smallest[v] = min(smallest[v], k)
 
-    if (c1 == "a" and c2 == "z") or (c1 == "z" and c2 == "a"):
-        return True
+        ans = []
+        for c in baseStr:
+            ans.append(smallest[labels[c]])
 
-    return False
+        return "".join(ans)
