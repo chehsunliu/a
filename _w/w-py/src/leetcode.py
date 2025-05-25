@@ -1,14 +1,15 @@
 class Solution:
-    def canFinish(self, numCourses: int, prerequisites: List[List[int]]) -> bool:
+    def findOrder(self, numCourses: int, prerequisites: List[List[int]]) -> List[int]:
         edges = [[] for _ in range(numCourses)]
 
         for a, b in prerequisites:
             edges[b].append(a)
 
         visited = [0 for _ in range(numCourses)]
+        stack = []
 
         def dfs(u: int):
-            nonlocal visited
+            nonlocal visited, stack
 
             for v in edges[u]:
                 if visited[v] == 2:
@@ -21,6 +22,7 @@ class Solution:
                     return False
                 visited[v] = 2
 
+            stack.append(u)
             return True
 
         for s in range(numCourses):
@@ -31,7 +33,7 @@ class Solution:
 
             visited[s] = 1
             if not dfs(s):
-                return False
+                return []
             visited[s] = 2
 
-        return True
+        return list(reversed(stack))
