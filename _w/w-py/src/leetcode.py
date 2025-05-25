@@ -1,44 +1,37 @@
 class Solution:
-    def smallestEquivalentString(self, s1: str, s2: str, baseStr: str) -> str:
-        edges = {}
-        for c1, c2 in zip(s1, s2):
-            if c1 not in edges:
-                edges[c1] = []
-            if c2 not in edges:
-                edges[c2] = []
-            edges[c1].append(c2)
-            edges[c2].append(c1)
+    def canFinish(self, numCourses: int, prerequisites: List[List[int]]) -> bool:
+        edges = [[] for _ in range(numCourses)]
 
-        cs = [chr(i + ord('a')) for i in range(26)]
+        for a, b in prerequisites:
+            edges[b].append(a)
 
-        labels = {}
-        label = 0
+        visited = [0 for _ in range(numCourses)]
 
-        for c in cs:
-            if c in labels:
+        def dfs(u: int):
+            nonlocal visited
+
+            for v in edges[u]:
+                if visited[v] == 2:
+                    continue
+                elif visited[v] == 1:
+                    return False
+
+                visited[v] = 1
+                if not dfs(v):
+                    return False
+                visited[v] = 2
+
+            return True
+
+        for s in range(numCourses):
+            if visited[s] == 2:
                 continue
 
-            queue = deque()
-            queue.append(c)
-            labels[c] = label
+            assert visited[s] == 0
 
-            while queue:
-                u = queue.popleft()
-                for v in edges.get(u, []):
-                    if v in labels:
-                        continue
+            visited[s] = 1
+            if not dfs(s):
+                return False
+            visited[s] = 2
 
-                    labels[v] = label
-                    queue.append(v)
-
-            label += 1
-
-        smallest = ['z' for _ in range(label)]
-        for k, v in labels.items():
-            smallest[v] = min(smallest[v], k)
-
-        ans = []
-        for c in baseStr:
-            ans.append(smallest[labels[c]])
-
-        return "".join(ans)
+        return True
