@@ -18,15 +18,12 @@ class Solution:
         ans = 0
         edges = sorted([(w, x - 1, y - 1) for x, y, w in connections])
 
+        count = 0
         u = UnionFind(n)
         for w, x, y in edges:
             if u.find(x) != u.find(y):
                 u.union(x, y)
                 ans += w
+                count += 1
 
-        v = u.find(0)
-        for i in range(1, n):
-            if u.find(i) != v:
-                return -1
-
-        return ans
+        return ans if count == n - 1 else -1
