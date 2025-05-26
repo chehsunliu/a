@@ -14,16 +14,26 @@ class UnionFind:
 
 
 class Solution:
-    def minimumCost(self, n: int, connections: List[List[int]]) -> int:
-        ans = 0
-        edges = sorted([(w, x - 1, y - 1) for x, y, w in connections])
+    def minCostConnectPoints(self, points: List[List[int]]) -> int:
+        n = len(points)
+        edges = []
+        for i in range(n):
+            for j in range(i + 1, n):
+                x0, y0 = points[i]
+                x1, y1 = points[j]
+                v = abs(x1 - x0) + abs(y1 - y0)
+                heapq.heappush(edges, (v, i, j))
 
-        count = 0
         u = UnionFind(n)
-        for w, x, y in edges:
-            if u.find(x) != u.find(y):
-                u.union(x, y)
-                ans += w
-                count += 1
+        count = 0
+        ans = 0
+        while count < n - 1:
+            v, i, j = heapq.heappop(edges)
+            if u.find(i) == u.find(j):
+                continue
 
-        return ans if count == n - 1 else -1
+            u.union(i, j)
+            ans += v
+            count += 1
+
+        return ans
