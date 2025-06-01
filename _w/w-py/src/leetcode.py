@@ -1,11 +1,36 @@
 class Solution:
-    def checkEqualPartitions(self, nums: List[int], target: int) -> bool:
-        def f(index: int, v1: int, v2: int):
-            if index >= len(nums):
-                return v1 == v2 == target
+    def minAbsDiff(self, grid: List[List[int]], k: int) -> List[List[int]]:
+        m, n = len(grid), len(grid[0])
 
-            r1 = f(index + 1, v1 * nums[index], v2)
-            r2 = f(index + 1, v1, v2 * nums[index])
-            return r1 or r2
+        ans = []
+        for i in range(m):
+            if i + k > m:
+                break
 
-        return f(0, 1, 1)
+            ans0 = []
+            for j in range(n):
+                if j + k > n:
+                    break
+
+                vs = set()
+                for r in range(i, i + k):
+                    for c in range(j, j + k):
+                        vs.add(grid[r][c])
+
+                vl = list(sorted(vs))
+                z = None
+                for ii in range(1, len(vl)):
+                    if z is None:
+                        z = abs(vl[ii] - vl[ii - 1])
+                    else:
+                        z = min(z, abs(vl[ii] - vl[ii - 1]))
+
+                ans0.append(z if z is not None else 0)
+            ans.append(ans0)
+
+        return ans
+
+# 1 -2 3
+# 2 3 5
+#
+# 1 * 2
