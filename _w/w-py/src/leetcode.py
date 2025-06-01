@@ -1,38 +1,28 @@
 class Solution:
-    def criticalConnections(self, n: int, connections: List[List[int]]) -> List[List[int]]:
-        neighbors = [[] for _ in range(n)]
-        for a, b in connections:
-            neighbors[a].append(b)
-            neighbors[b].append(a)
+    def ladderLength(self, beginWord: str, endWord: str, wordList: List[str]) -> int:
+        words = set(wordList)
 
-        t = 0
-        info = [None for _ in range(n)]
-        visited = [False for _ in range(n)]
-        ans = []
+        queue = deque()
+        queue.append(beginWord)
 
-        def dfs(u: int, parent: int):
-            nonlocal visited, neighbors, t
+        visited = {}
+        visited[beginWord] = 0
 
-            for v in neighbors[u]:
-                if v == parent:
-                    continue
+        while queue:
+            u = queue.popleft()
 
-                if not visited[v]:
-                    visited[v] = True
-                    info[v] = [t, t]
-                    t += 1
-                    dfs(v, u)
-                    if info[u][0] < info[v][1]:
-                        ans.append([u, v])
+            for i in range(len(u)):
+                for j in range(26):
+                    c = chr(ord('a') + j)
+                    if c == u[i]:
+                        continue
 
-                    info[u][1] = min(info[u][1], info[v][1])
-                else:
-                    info[u][1] = min(info[u][1], info[v][1])
+                    v = u[:i] + c + u[i + 1:]
+                    if v not in words:
+                        continue
+                    if v in visited and visited[v] <= visited[u] + 1:
+                        continue
+                    visited[v] = visited[u] + 1
+                    queue.append(v)
 
-        s = 0
-        visited[s] = True
-        info[s] = [t, t]
-        t += 1
-        dfs(s, -1)
-
-        return ans
+        return visited[endWord] + 1 if endWord in visited else 0
