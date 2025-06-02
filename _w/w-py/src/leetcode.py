@@ -1,13 +1,30 @@
 class Solution:
-    def multiply(self, mat1: List[List[int]], mat2: List[List[int]]) -> List[List[int]]:
-        m = len(mat1)
-        k = len(mat2)
-        n = len(mat2[0])
-        ans = [[0 for _ in range(n)] for _ in range(m)]
+    def numSimilarGroups(self, strs: List[str]) -> int:
+        words = set(strs)
+        group = 0
+        groups = {}
 
-        for i in range(m):
-            for j in range(n):
-                for u in range(k):
-                    ans[i][j] += mat1[i][u] * mat2[u][j]
+        for s in words:
+            if s in groups:
+                continue
 
-        return ans
+            queue = deque()
+            queue.append(s)
+
+            groups[s] = group
+
+            while queue:
+                u = queue.popleft()
+
+                for i in range(len(u)):
+                    for j in range(i + 1, len(u)):
+                        v = u[:i] + u[j] + u[i + 1:j] + u[i] + u[j + 1:]
+                        if v not in words or v in groups:
+                            continue
+
+                        groups[v] = group
+                        queue.append(v)
+
+            group += 1
+
+        return group
