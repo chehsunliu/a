@@ -1,22 +1,23 @@
 class Solution:
-    def validWordSquare(self, words: List[str]) -> bool:
-        row_count = len(words)
-        col_count = 0
-        for s in words:
-            col_count = max(col_count, len(s))
+    def findLonelyPixel(self, picture: List[List[str]]) -> int:
+        blacks_at_rows = [[] for _ in range(len(picture))]
+        for i in range(len(picture)):
+            for j in range(len(picture[0])):
+                if picture[i][j] == "B":
+                    blacks_at_rows[i].append(j)
 
-        k_count = max(row_count, col_count)
+        blacks_at_cols = [[] for _ in range(len(picture[0]))]
+        for j in range(len(picture[0])):
+            for i in range(len(picture)):
+                if picture[i][j] == "B":
+                    blacks_at_cols[j].append(i)
 
-        for i in range(row_count):
-            if len(words[i]) < k_count:
-                words[i] = words[i] + " " * (k_count - len(words[i]))
+        count = 0
+        for i in range(len(picture)):
+            for j in range(len(picture[0])):
+                if picture[i][j] == "W":
+                    continue
 
-        for _ in range(k_count - row_count):
-            words.append(" " * k_count)
+                count += len(blacks_at_rows[i]) == 1 and len(blacks_at_cols[j]) == 1
 
-        ans = True
-        for k in range(k_count):
-            for v in range(k_count):
-                ans = ans and (words[k][v] == words[v][k])
-
-        return ans
+        return count
