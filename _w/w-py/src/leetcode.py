@@ -1,44 +1,76 @@
 class Solution:
-    def numSimilarGroups(self, strs: List[str]) -> int:
-        strs = list(set(strs))
-        edges = {s: [] for s in strs}
+    def alienOrder(self, words: List[str]) -> str:
+        neighbors = {}
+        cs = set()
+        for w in words:
+            for c in w:
+                cs.add(c)
 
-        for i in range(len(strs)):
-            for j in range(i + 1, len(strs)):
-                s1 = strs[i]
-                s2 = strs[j]
-                diffs = []
-                for k in range(len(s1)):
-                    if s1[k] != s2[k]:
-                        diffs.append(k)
-                if len(diffs) != 2:
+        def f(l: int, r: int, j: int):
+            c1 = words[l][j] if j < len(words[l]) else " "
+            index = l
+            groups = []
+            mx = len(words[l])
+
+            for i in range(l, r):
+                c2 = words[i][j] if j < len(words[i]) else " "
+                if c1 == c2:
+                    mx = max(mx, len(words[i]))
                     continue
-                k1, k2 = diffs
-                if s1[k1] == s2[k2] and s1[k2] == s2[k1]:
-                    edges[s1].append(s2)
-                    edges[s2].append(s1)
 
-        group = 0
-        groups = {}
+                groups.append((index, i, mx))
+                index = i
 
-        for s in strs:
-            if s in groups:
-                continue
+                if c1 not in neighbors:
+                    neighbors[c1] = set()
+                neighbors[c1].add(c2)
+                c1 = c2
 
-            queue = deque()
-            queue.append(s)
-            groups[s] = group
+            groups.append((index, r, mx))
+            for l2, r2, mx in groups:
+                if j + 1 >= mx:
+                    continue
+                f(l2, r2, j + 1)
 
-            while queue:
-                u = queue.popleft()
+        f(0, len(words), 0)
 
-                for v in edges[u]:
-                    if v in groups:
+        states = {}
+        ans = []
+
+        def dfs(u: str):
+            for v in neighbors.get(u, set()):
+                if v == " ":
+                    return False
+                if v in states:
+                    if states[v] == 1:
+                        return False
+                    else:
                         continue
 
-                    groups[v] = group
-                    queue.append(v)
+                states[v] = 1
+                if not dfs(v):
+                    return False
 
-            group += 1
+                states[v] = 2
+                ans.append(v)
 
-        return group
+            return True
+
+        for c in cs:
+            if c in states:
+                continue
+
+            states[c] = 1
+            if not dfs(c):
+                return ""
+            states[c] = 2
+            ans.append(c)
+
+        return "".join(reversed(ans))
+
+
+# wrt
+# wrf
+# er
+# ett
+# rftt
