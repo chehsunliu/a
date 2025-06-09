@@ -1,76 +1,87 @@
 class Solution:
-    def alienOrder(self, words: List[str]) -> str:
-        neighbors = {}
-        cs = set()
-        for w in words:
-            for c in w:
-                cs.add(c)
+    def sortItems(self, n: int, m: int, group: List[int], beforeItems: List[List[int]]) -> List[int]:
+        s_by_g = [[] for _ in range(m)]
+        for i in range(len(group)):
+            if group[i] == -1:
+                group[i] = m
+                s_by_g.append([i])
+                m += 1
+            else:
+                s_by_g[group[i]].append(i)
 
-        def f(l: int, r: int, j: int):
-            c1 = words[l][j] if j < len(words[l]) else " "
-            index = l
-            groups = []
-            mx = len(words[l])
+        vs = {}
+        vs_g = {}
 
-            for i in range(l, r):
-                c2 = words[i][j] if j < len(words[i]) else " "
-                if c1 == c2:
-                    mx = max(mx, len(words[i]))
-                    continue
+        for v in range(len(beforeItems)):
+            for u in beforeItems[v]:
+                if group[v] == group[u]:
+                    if u not in vs:
+                        vs[u] = []
+                    vs[u].append(v)
+                else:
+                    if group[u] not in vs_g:
+                        vs_g[group[u]] = []
+                    vs_g[group[u]].append(group[v])
 
-                groups.append((index, i, mx))
-                index = i
-
-                if c1 not in neighbors:
-                    neighbors[c1] = set()
-                neighbors[c1].add(c2)
-                c1 = c2
-
-            groups.append((index, r, mx))
-            for l2, r2, mx in groups:
-                if j + 1 >= mx:
-                    continue
-                f(l2, r2, j + 1)
-
-        f(0, len(words), 0)
-
-        states = {}
         ans = []
+        states = {}
+        states_g = {}
 
-        def dfs(u: str):
-            for v in neighbors.get(u, set()):
-                if v == " ":
-                    return False
+        def dfs(u: int):
+            for v in vs.get(u, []):
                 if v in states:
-                    if states[v] == 1:
+                    if states[v] == 0:
                         return False
                     else:
                         continue
 
-                states[v] = 1
+                states[v] = 0
                 if not dfs(v):
                     return False
-
-                states[v] = 2
+                states[v] = 1
                 ans.append(v)
+            return True
+
+        def dfs_g(u_g: int):
+            for v_g in vs_g.get(u_g, []):
+                if v_g in states_g:
+                    if states_g[v_g] == 0:
+                        return False
+                    else:
+                        continue
+
+                states_g[v_g] = 0
+                if not dfs_g(v_g):
+                    return False
+                states_g[v_g] = 1
+
+                for s in s_by_g[v_g]:
+                    if s in states:
+                        continue
+                    states[s] = 0
+                    if not dfs(s):
+                        return False
+                    states[s] = 1
+                    ans.append(s)
 
             return True
 
-        for c in cs:
-            if c in states:
+        for s_g in range(m):
+            if s_g in states_g:
                 continue
 
-            states[c] = 1
-            if not dfs(c):
-                return ""
-            states[c] = 2
-            ans.append(c)
+            states_g[s_g] = 0
+            if not dfs_g(s_g):
+                return []
+            states_g[s_g] = 1
 
-        return "".join(reversed(ans))
+            for s in s_by_g[s_g]:
+                if s in states:
+                    continue
+                states[s] = 0
+                if not dfs(s):
+                    return []
+                states[s] = 1
+                ans.append(s)
 
-
-# wrt
-# wrf
-# er
-# ett
-# rftt
+        return list(reversed(ans))
