@@ -23,34 +23,24 @@ fn main() -> std::io::Result<()> {
 }
 
 fn solve(coins: Vec<i32>, target: i32) -> i32 {
-    let mut dp: Vec<Vec<Option<i32>>> = vec![vec![None; 1_000_001]; coins.len()];
-    f(0, target, &coins, &mut dp)
-}
+    let mut dp: Vec<Option<i32>> = vec![None; target as usize + 1];
+    dp[0] = Some(0);
 
-fn f(index: usize, target: i32, coins: &Vec<i32>, dp: &mut Vec<Vec<Option<i32>>>) -> i32 {
-    if target == 0 {
-        return 0;
+    for w in 1..=target {
+        for &coin in &coins {
+            if w - coin < 0 {
+                continue;
+            }
+
+            if let Some(v) = dp[(w - coin) as usize] {
+                if let Some(v0) = dp[w as usize] {
+                    dp[w as usize] = Some(min(v0, v + 1));
+                } else {
+                    dp[w as usize] = Some(v + 1);
+                }
+            }
+        }
     }
-    if target < 0 || index >= coins.len() {
-        return -1;
-    }
-    if let Some(v) = dp[index][target as usize] {
-        return v;
-    }
 
-    let v1 = f(index, target - coins[index], coins, dp);
-    let v2 = f(index + 1, target, coins, dp);
-
-    let ans = if v1 < 0 && v2 < 0 {
-        -1
-    } else if v1 < 0 {
-        v2
-    } else if v2 < 0 {
-        v1 + 1
-    } else {
-        min(v1 + 1, v2)
-    };
-
-    dp[index][target as usize] = Some(ans);
-    ans
+    dp[target as usize].unwrap_or(-1)
 }
