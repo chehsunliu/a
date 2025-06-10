@@ -1,87 +1,75 @@
 class Solution:
-    def sortItems(self, n: int, m: int, group: List[int], beforeItems: List[List[int]]) -> List[int]:
-        s_by_g = [[] for _ in range(m)]
-        for i in range(len(group)):
-            if group[i] == -1:
-                group[i] = m
-                s_by_g.append([i])
-                m += 1
-            else:
-                s_by_g[group[i]].append(i)
+    def largestPathValue(self, colors: str, edges: List[List[int]]) -> int:
+        n = len(colors)
+        try:
+            roots = find_roots(n, edges)
 
-        vs = {}
-        vs_g = {}
+            vs = [[] for _ in range(n)]
+            for a, b in edges:
+                vs[a].append(b)
 
-        for v in range(len(beforeItems)):
-            for u in beforeItems[v]:
-                if group[v] == group[u]:
-                    if u not in vs:
-                        vs[u] = []
-                    vs[u].append(v)
-                else:
-                    if group[u] not in vs_g:
-                        vs_g[group[u]] = []
-                    vs_g[group[u]].append(group[v])
+            dp = [None for _ in range(n)]
 
-        ans = []
-        states = {}
-        states_g = {}
+            def dfs(u: int):
+                if len(vs[u]) == 0:
+                    dp[u] = {colors[u]: 1}
+                    return dp[u]
 
-        def dfs(u: int):
-            for v in vs.get(u, []):
-                if v in states:
-                    if states[v] == 0:
-                        return False
-                    else:
-                        continue
+                if dp[u] is not None:
+                    return dp[u]
 
-                states[v] = 0
-                if not dfs(v):
-                    return False
-                states[v] = 1
-                ans.append(v)
-            return True
+                r = {}
 
-        def dfs_g(u_g: int):
-            for v_g in vs_g.get(u_g, []):
-                if v_g in states_g:
-                    if states_g[v_g] == 0:
-                        return False
-                    else:
-                        continue
+                for v in vs[u]:
+                    r_tmp = dfs(v)
+                    for c, count in r_tmp.items():
+                        if c not in r:
+                            r[c] = 0
+                        r[c] = max(r[c], count)
 
-                states_g[v_g] = 0
-                if not dfs_g(v_g):
-                    return False
-                states_g[v_g] = 1
+                r[colors[u]] = r.get(colors[u], 0) + 1
+                dp[u] = r
+                return dp[u]
 
-                for s in s_by_g[v_g]:
-                    if s in states:
-                        continue
-                    states[s] = 0
-                    if not dfs(s):
-                        return False
-                    states[s] = 1
-                    ans.append(s)
+            ans = 0
+            for root in roots:
+                ans = max(ans, max(dfs(root).values()))
 
-            return True
+            return ans
 
-        for s_g in range(m):
-            if s_g in states_g:
+        except Exception as e:
+            assert str(e) == "cycle"
+            return -1
+
+
+def find_roots(n: int, edges: list[list[int]]) -> list[int]:
+    us = [[] for _ in range(n)]
+    for a, b in edges:
+        us[b].append(a)
+
+    roots = []
+    states = [0 for _ in range(n)]
+
+    def dfs(v: int) -> bool:
+        states[v] = 1
+
+        for u in us[v]:
+            if states[u] == 2:
                 continue
+            if states[u] == 1:
+                raise Exception("cycle")
 
-            states_g[s_g] = 0
-            if not dfs_g(s_g):
-                return []
-            states_g[s_g] = 1
+            dfs(u)
 
-            for s in s_by_g[s_g]:
-                if s in states:
-                    continue
-                states[s] = 0
-                if not dfs(s):
-                    return []
-                states[s] = 1
-                ans.append(s)
+        states[v] = 2
 
-        return list(reversed(ans))
+        if len(us[v]) == 0:
+            roots.append(v)
+
+    for v in range(n):
+        if states[v] == 2:
+            continue
+
+        dfs(v)
+
+    return roots
