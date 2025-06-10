@@ -23,8 +23,8 @@ fn main() -> std::io::Result<()> {
 }
 
 fn solve(coins: Vec<i32>, target: i32) -> i32 {
-    let mut dp: Vec<Option<i32>> = vec![None; target as usize + 1];
-    dp[0] = Some(0);
+    let mut dp: Vec<i32> = vec![0; target as usize + 1];
+    dp[0] = 1;
 
     for w in 1..=target {
         for &coin in &coins {
@@ -32,15 +32,9 @@ fn solve(coins: Vec<i32>, target: i32) -> i32 {
                 continue;
             }
 
-            if let Some(v) = dp[(w - coin) as usize] {
-                if let Some(v0) = dp[w as usize] {
-                    dp[w as usize] = Some(min(v0, v + 1));
-                } else {
-                    dp[w as usize] = Some(v + 1);
-                }
-            }
+            dp[w as usize] = (dp[w as usize] + dp[(w - coin) as usize]) % 1_000_000_007;
         }
     }
 
-    dp[target as usize].unwrap_or(-1)
+    dp[target as usize]
 }
