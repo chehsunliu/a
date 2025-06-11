@@ -10,49 +10,66 @@ fn main() -> std::io::Result<()> {
     buf.clear();
 
     std::io::stdin().read_line(&mut buf)?;
-    let mut coins = buf
+    let coins = buf
         .trim()
         .split_ascii_whitespace()
         .map(|s| s.parse::<i32>().unwrap())
         .collect::<Vec<i32>>();
 
-    coins.sort_by(|a, b| b.cmp(a));
     println!("{}", solve(coins, target));
 
     Ok(())
 }
 
 fn solve(coins: Vec<i32>, target: i32) -> i32 {
-    // let mut dp: Vec<i32> = vec![0; target as usize + 1];
-    // dp[0] = 1;
-    // 
-    // for w in 1..=target {
-    //     for &coin in &coins {
-    //         if w - coin < 0 {
-    //             continue;
-    //         }
-    // 
-    //         dp[w as usize] = (dp[w as usize] + dp[(w - coin) as usize]) % 1_000_000_007;
-    //     }
-    // }
-    // 
-    // dp[target as usize]
-    let mut dp: Vec<Vec<Option<i32>>> = vec![vec![None; target as usize + 1]; coins.len()];
-    f(0, &coins, target, &mut dp)
+    let mut dp: Vec<Vec<i32>> = vec![vec![0; target as usize + 1]; coins.len()];
+
+    for i in 0..coins.len() {
+        for w in 0..=target {
+            if w == 0 {
+                dp[i][w as usize] = 1;
+                continue;
+            }
+            let v1 = if i >= 1 { dp[i - 1][w as usize] } else { 0 };
+            let v2 = if w >= coins[i] {
+                dp[i][(w - coins[i]) as usize]
+            } else {
+                0
+            };
+            dp[i][w as usize] = (v1 + v2) % 1_000_000_007;
+        }
+    }
+
+    dp[coins.len() - 1][target as usize]
 }
 
-fn f(index: usize, coins: &Vec<i32>, target: i32, dp: &mut Vec<Vec<Option<i32>>>) -> i32 {
-    if target == 0 {
-        return 1;
-    }
-    if target < 0 || index >= coins.len() {
-        return 0;
-    }
-    if let Some(count) = dp[index][target as usize] {
-        return count;
-    }
-    
-    let count = (f(index, coins, target - coins[index], dp) + f(index + 1, coins, target, dp)) % 1_000_000_007;
-    dp[index][target as usize] = Some(count);
-    count
-}
+/*
+f(?, ?) = 0
+f(?, 0) = 1
+f(0, 2) = 1
+f(0, 4) = 1
+f(1, 0) =
+
+for i in range(len(coins)):
+    for w in range(target + 1):
+        dp[i][w] = dp[i - 1][w] + dp[i][w - coins[i]]
+
+--
+
+f(index, w) =   f(index - 1, w)
+              + f(index, w - coins[index)
+
+          0  1  2
+coins = { 2, 3, 5 }
+target = 5
+
+f(2, 5) = f(2, 0) v
+          f(1, 5)
+f(1 ,5) = f(1, 2)
+          f(0, 5)
+f(1, 2) = f(1, -1)
+          f(0, 2)
+f(0, 5) = f(0, 3) -> f(0, 1) -> f(0, -1)
+f(0, 2) = f(0, 0) v
+
+*/
