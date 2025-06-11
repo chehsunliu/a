@@ -23,18 +23,29 @@ fn main() -> std::io::Result<()> {
 }
 
 fn solve(coins: Vec<i32>, target: i32) -> i32 {
-    let mut dp: Vec<i32> = vec![0; target as usize + 1];
-    dp[0] = 1;
+    // let mut dp: Vec<i32> = vec![0; target as usize + 1];
+    // dp[0] = 1;
+    // 
+    // for w in 1..=target {
+    //     for &coin in &coins {
+    //         if w - coin < 0 {
+    //             continue;
+    //         }
+    // 
+    //         dp[w as usize] = (dp[w as usize] + dp[(w - coin) as usize]) % 1_000_000_007;
+    //     }
+    // }
+    // 
+    // dp[target as usize]
+    f(0, &coins, target)
+}
 
-    for w in 1..=target {
-        for &coin in &coins {
-            if w - coin < 0 {
-                continue;
-            }
-
-            dp[w as usize] = (dp[w as usize] + dp[(w - coin) as usize]) % 1_000_000_007;
-        }
+fn f(index: usize, coins: &Vec<i32>, target: i32) -> i32 {
+    if target == 0 {
+        return 1;
     }
-
-    dp[target as usize]
+    if target < 0 || index >= coins.len() {
+        return 0;
+    }
+    f(index, coins, target - coins[index]) + f(index + 1, coins, target)
 }
