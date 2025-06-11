@@ -1,7 +1,21 @@
 class Solution:
-    def canAttendMeetings(self, intervals: List[List[int]]) -> bool:
+    def minMeetingRooms(self, intervals: List[List[int]]) -> int:
+        hq = []
         intervals = sorted([(a, b) for a, b in intervals])
-        for i in range(1, len(intervals)):
-            if intervals[i - 1][1] > intervals[i][0]:
-                return False
-        return True
+
+        ans = 0
+        for iv in intervals:
+            if len(hq) > 0 and hq[0] <= iv[0]:
+                heapq.heappop(hq)
+            heapq.heappush(hq, iv[1])
+            ans = max(ans, len(hq))
+
+        return ans
+
+# ----
+#   ---
+#     ---
+#      --
+#      ------
+#       ---
+#         --
