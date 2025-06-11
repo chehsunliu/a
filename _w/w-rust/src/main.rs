@@ -37,15 +37,22 @@ fn solve(coins: Vec<i32>, target: i32) -> i32 {
     // }
     // 
     // dp[target as usize]
-    f(0, &coins, target)
+    let mut dp: Vec<Vec<Option<i32>>> = vec![vec![None; target as usize + 1]; coins.len()];
+    f(0, &coins, target, &mut dp)
 }
 
-fn f(index: usize, coins: &Vec<i32>, target: i32) -> i32 {
+fn f(index: usize, coins: &Vec<i32>, target: i32, dp: &mut Vec<Vec<Option<i32>>>) -> i32 {
     if target == 0 {
         return 1;
     }
     if target < 0 || index >= coins.len() {
         return 0;
     }
-    f(index, coins, target - coins[index]) + f(index + 1, coins, target)
+    if let Some(count) = dp[index][target as usize] {
+        return count;
+    }
+    
+    let count = (f(index, coins, target - coins[index], dp) + f(index + 1, coins, target, dp)) % 1_000_000_007;
+    dp[index][target as usize] = Some(count);
+    count
 }
