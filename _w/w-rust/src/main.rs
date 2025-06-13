@@ -20,17 +20,26 @@ fn main() -> std::io::Result<()> {
 
 fn solve(grid: &Vec<Vec<char>>, p0: (usize, usize)) -> i32 {
     let n = grid.len();
-    if p0.0 >= n || p0.1 >= n {
-        return 0;
-    }
-    if grid[p0.0][p0.1] == '*' {
-        return 0;
-    }
-    if p0.0 == n - 1 && p0.1 == n - 1 {
-        return 1;
+    let mut dp: Vec<Vec<i32>> = vec![vec![0; n]; n];
+
+    for i in 0..n {
+        for j in 0..n {
+            if i == 0 && j == 0 {
+                dp[i][j] = (grid[i][j] == '.') as i32;
+                continue;
+            }
+            if grid[i][j] == '*' {
+                dp[i][j] = 0;
+                continue;
+            }
+
+            let v1 = if i >= 1 { dp[i - 1][j] } else { 0 };
+            let v2 = if j >= 1 { dp[i][j - 1] } else { 0 };
+            dp[i][j] = (v1 + v2) % 1_000_000_007;
+        }
     }
 
-    solve(grid, (p0.0 + 1, p0.1)) + solve(grid, (p0.0, p0.1 + 1))
+    dp[n - 1][n - 1]
 }
 
 /*
