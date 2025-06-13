@@ -5,41 +5,52 @@ fn main() -> std::io::Result<()> {
     let mut buf = String::new();
 
     std::io::stdin().read_line(&mut buf)?;
+    let (_, x) = buf.trim().split_once(' ').unwrap();
+    let x = x.parse::<i32>().unwrap();
     buf.clear();
 
-    let mut grid: Vec<Vec<char>> = Vec::new();
-    while std::io::stdin().read_line(&mut buf)? != 0 {
-        grid.push(buf.trim().chars().collect());
-        buf.clear();
-    }
+    std::io::stdin().read_line(&mut buf)?;
+    let prices: Vec<i32> = buf
+        .trim()
+        .split_ascii_whitespace()
+        .map(|s| s.parse::<i32>().unwrap())
+        .collect();
+    buf.clear();
 
-    println!("{}", solve(&grid, (0, 0)));
+    std::io::stdin().read_line(&mut buf)?;
+    let pages: Vec<i32> = buf
+        .trim()
+        .split_ascii_whitespace()
+        .map(|s| s.parse::<i32>().unwrap())
+        .collect();
+    buf.clear();
+
+    println!("{}", solve(&prices, &pages, x));
 
     Ok(())
 }
 
-fn solve(grid: &Vec<Vec<char>>, p0: (usize, usize)) -> i32 {
-    let n = grid.len();
-    let mut dp: Vec<Vec<i32>> = vec![vec![0; n]; n];
+fn solve(prices: &Vec<i32>, pages: &Vec<i32>, x: i32) -> i32 {
+    let n = pages.len();
+    let mut dp: Vec<Vec<i32>> = vec![vec![0; x as usize + 1]; n];
 
-    for i in 0..n {
-        for j in 0..n {
-            if i == 0 && j == 0 {
-                dp[i][j] = (grid[i][j] == '.') as i32;
-                continue;
-            }
-            if grid[i][j] == '*' {
-                dp[i][j] = 0;
-                continue;
-            }
-
-            let v1 = if i >= 1 { dp[i - 1][j] } else { 0 };
-            let v2 = if j >= 1 { dp[i][j - 1] } else { 0 };
-            dp[i][j] = (v1 + v2) % 1_000_000_007;
+    for j in 0..=x {
+        dp[0][j as usize] = if j >= prices[0] { pages[0] } else { 0 };
+    }
+    for i in 1..n {
+        for j in 0..=x {
+            dp[i][j as usize] = if j >= prices[i] {
+                max(
+                    dp[i - 1][(j - prices[i]) as usize] + pages[i],
+                    dp[i - 1][j as usize],
+                )
+            } else {
+                dp[i - 1][j as usize]
+            };
         }
     }
 
-    dp[n - 1][n - 1]
+    dp[n - 1][x as usize]
 }
 
 /*
