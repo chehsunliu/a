@@ -5,58 +5,59 @@ fn main() -> std::io::Result<()> {
     let mut buf = String::new();
 
     std::io::stdin().read_line(&mut buf)?;
-    let (_, x) = buf.trim().split_once(' ').unwrap();
-    let x = x.parse::<i32>().unwrap();
+    let (_, m) = buf.trim().split_once(' ').unwrap();
+    let m = m.parse::<i32>().unwrap();
     buf.clear();
 
     std::io::stdin().read_line(&mut buf)?;
-    let prices: Vec<i32> = buf
+    let xs: Vec<i32> = buf
         .trim()
         .split_ascii_whitespace()
         .map(|s| s.parse::<i32>().unwrap())
         .collect();
     buf.clear();
 
-    std::io::stdin().read_line(&mut buf)?;
-    let pages: Vec<i32> = buf
-        .trim()
-        .split_ascii_whitespace()
-        .map(|s| s.parse::<i32>().unwrap())
-        .collect();
-    buf.clear();
-
-    println!("{}", solve(&prices, &pages, x));
+    println!("{}", solve(&xs, m));
 
     Ok(())
 }
 
-fn solve(prices: &Vec<i32>, pages: &Vec<i32>, x: i32) -> i32 {
-    let n = pages.len();
-    let mut dp: Vec<Vec<i32>> = vec![vec![0; x as usize + 1]; n];
-
-    for j in 0..=x {
-        dp[0][j as usize] = if j >= prices[0] { pages[0] } else { 0 };
-    }
-    for i in 1..n {
-        for j in 0..=x {
-            dp[i][j as usize] = if j >= prices[i] {
-                max(
-                    dp[i - 1][(j - prices[i]) as usize] + pages[i],
-                    dp[i - 1][j as usize],
-                )
-            } else {
-                dp[i - 1][j as usize]
-            };
-        }
-    }
-
-    dp[n - 1][x as usize]
+fn solve(xs: &Vec<i32>, m: i32) -> i32 {
+    f(xs, m, 0, 0)
 }
 
-/*
-4
-....
-.*..
-...*
-*...
-*/
+fn f(xs: &Vec<i32>, m: i32, i: usize, prev_x: i32) -> i32 {
+    if i == 0 {
+        return if xs[i] == 0 {
+            let mut count = 0;
+            for j in 1..=m {
+                count = (count + f(xs, m, i + 1, j)) % 1_000_000_007;
+            }
+            count
+        } else {
+            f(xs, m, i + 1, xs[i])
+        }
+    }
+    
+    if i == xs.len() {
+        return 1;
+    }
+
+    if xs[i] == 0 {
+        let mut count = 0;
+        if prev_x - 1 > 0 {
+            count = (count + f(xs, m, i + 1, prev_x - 1)) % 1_000_000_007;
+        }
+        count = (count + f(xs, m, i + 1, prev_x)) % 1_000_000_007;
+        if prev_x <= m - 1 {
+            count = (count + f(xs, m, i + 1, prev_x + 1)) % 1_000_000_007;
+        }
+        count
+    } else {
+        if xs[i].abs_diff(prev_x) > 1 {
+            0
+        } else {
+            f(xs, m, i + 1, xs[i])
+        }
+    }
+}
