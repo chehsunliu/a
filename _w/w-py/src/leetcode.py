@@ -1,11 +1,35 @@
 class Solution:
-    def generateTag(self, caption: str) -> str:
-        tokens = [ss for ss in caption.split(" ")]
-        tokens2 = []
-        for s in tokens:
-            tokens2.append(("".join([c for c in s if c.isalpha()])).title())
-        s2 = "".join(tokens2)
-        if len(s2) == 0:``
-            return "#"
-        s2 = "#" + s2[0].lower() + s2[1:]
-        return s2[:100]
+    def specialTriplets(self, nums: List[int]) -> int:
+        z = {}
+        for i, v in enumerate(nums):
+            if v not in z:
+                z[v] = []
+            z[v].append(i)
+
+        count = 0
+        for vj in set(nums):
+            if vj == 0:
+                continue
+
+            vik = vj * 2
+            if vik not in z:
+                continue
+
+            js = z[vj] # 2 4
+            iks = z[vik] # 1 3 5
+
+            for j in js:
+                c1 = bisect.bisect_right(iks, j)
+                c2 = len(iks) - c1
+                count += c1 * c2
+
+        if 0 in z and len(z[0]) >= 3:
+            js = z[0]
+            for i, _ in enumerate(js):
+                count += i * (len(js) - 1 - i)
+
+        return count % 1_000_000_007
+
+
+# 0 1 2
+# 0 0 0 0 0
