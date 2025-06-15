@@ -1,23 +1,30 @@
-class Solution:
-    def parseTernary(self, expression: str) -> str:
-        tokens = [c for c in expression]
-        stack = []
+class FirstUnique:
 
-        while True:
-            expr1 = tokens.pop()
-            symbol = tokens.pop()
-            if symbol == ":":
-                stack.append(expr1)
-                continue
+    def __init__(self, nums: List[int]):
+        self.q = [(t, v) for t, v in enumerate(nums)]
+        heapq.heapify(self.q)
 
-            cond = tokens.pop()
-            expr2 = stack.pop()
-            v = expr1 if cond == "T" else expr2
-            if len(tokens) == 0:
-                return v
+        self.t = len(nums)
+        self.counts = {v: 0 for v in nums}
+        for v in nums:
+            self.counts[v] += 1
 
-            if tokens[-1] == "?":
-                tokens.append(v)
-            else:
-                stack.append(v)
-                tokens.pop()
+    def showFirstUnique(self) -> int:
+        while len(self.q) > 0 and self.counts[self.q[0][1]] > 1:
+            heapq.heappop(self.q)
+
+        return self.q[0][1] if len(self.q) > 0 else -1
+
+    def add(self, value: int) -> None:
+        if value in self.counts:
+            self.counts[value] += 1
+            return
+
+        self.counts[value] = 1
+        heapq.heappush(self.q, (self.t, value))
+        self.t += 1
+
+# Your FirstUnique object will be instantiated and called as such:
+# obj = FirstUnique(nums)
+# param_1 = obj.showFirstUnique()
+# obj.add(value)
