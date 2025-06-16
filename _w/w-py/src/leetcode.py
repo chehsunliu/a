@@ -1,30 +1,16 @@
-# Definition for singly-linked list.
-# class ListNode:
-#     def __init__(self, val=0, next=None):
-#         self.val = val
-#         self.next = next
 class Solution:
-    def deleteNodes(self, head: Optional[ListNode], m: int, n: int) -> Optional[ListNode]:
-        dummy = ListNode(next=head)
-        ptr = dummy
-        done = False
+    def numWays(self, n: int, k: int) -> int:
+        dp = [0 for _ in range(max(2, n))]
+        dp[0] = k
+        dp[1] = k * k
 
-        while True:
-            for _ in range(m):
-                if ptr is None:
-                    return head
-                ptr = ptr.next
+        for i in range(2, n):
+            dp[i] = (dp[i - 1] + dp[i - 2]) * (k - 1)
 
-            if ptr is None:
-                return head
+        return dp[n - 1]
 
-            ptr2 = ptr.next
-            ptr.next = None
-            for _ in range(n):
-                if ptr2 is None:
-                    return head
-                ptr2 = ptr2.next
 
-            ptr.next = ptr2
-
-        return head
+# f(1) = k
+# f(2) = k * k
+# f(i) = f(i - 1) * (k - 1) + f(i - 2) * (k - 1)
+#      = [f(i - 1) + f(i - 2)] * (k - 1)
