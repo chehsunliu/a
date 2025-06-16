@@ -1,16 +1,14 @@
 class Solution:
-    def numWays(self, n: int, k: int) -> int:
-        dp = [0 for _ in range(max(2, n))]
-        dp[0] = k
-        dp[1] = k * k
+    def minCost(self, costs: List[List[int]]) -> int:
+        dp = [[None for _ in range(3)] for _ in range(len(costs))]
 
-        for i in range(2, n):
-            dp[i] = (dp[i - 1] + dp[i - 2]) * (k - 1)
+        def f(index: int, color: int):
+            if index >= len(costs):
+                return 0
+            if dp[index][color] is not None:
+                return dp[index][color]
+            v = min([f(index + 1, c) + costs[index][color] for c in range(3) if c != color])
+            dp[index][color] = v
+            return v
 
-        return dp[n - 1]
-
-
-# f(1) = k
-# f(2) = k * k
-# f(i) = f(i - 1) * (k - 1) + f(i - 2) * (k - 1)
-#      = [f(i - 1) + f(i - 2)] * (k - 1)
+        return min([f(0, color) for color in range(3)])
