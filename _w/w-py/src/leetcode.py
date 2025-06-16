@@ -1,14 +1,17 @@
 class Solution:
-    def minCostClimbingStairs(self, cost: List[int]) -> int:
-        dp = [0 for _ in range(len(cost) + 1)]
-        for i in range(2, len(cost) + 1):
-            dp[i] = min(dp[i - 2] + cost[i - 2], dp[i - 1] + cost[i - 1])
-        return dp[-1]
+    def rob(self, nums: List[int]) -> int:
+        dp = [[0, nums[0]] for _ in range(len(nums))]
+
+        for i in range(1, len(nums)):
+            dp[i][0] = max(dp[i - 1][0], dp[i - 1][1])
+            dp[i][1] = dp[i - 1][0] + nums[i]
+
+        return max(dp[-1])
 
 
 """
-dp[0] = 0
-dp[1] = 0
-dp[2] = min(dp[0] + 10, dp[1] + 15)
-dp[3] = min(dp[1] + 15, dp[2] + 20)
+dp[0][0] = 0
+dp[0][1] = nums[0]
+dp[1][0] = max(dp[0][0], dp[0][1])
+dp[1][1] = dp[0][0] + nums[1]
 """
