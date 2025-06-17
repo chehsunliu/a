@@ -1,14 +1,17 @@
 class Solution:
-    def maximalSquare(self, matrix: List[List[str]]) -> int:
-        m, n = len(matrix), len(matrix[0])
-        dp = [[0 for j in range(n + 1)] for i in range(m + 1)]
-        ans = 0
+    def longestPalindromeSubseq(self, s: str) -> int:
+        @cache
+        def f(l, r):
+            if l == r:
+                return 1
+            elif l > r:
+                return 0
 
-        for i in range(1, m + 1):
-            for j in range(1, n + 1):
-                if matrix[i - 1][j - 1] == "0":
-                    continue
-                dp[i][j] = min(dp[i - 1][j], dp[i][j - 1], dp[i - 1][j - 1]) + 1
-                ans = max(ans, dp[i][j])
+            if s[l] == s[r]:
+                return f(l + 1, r - 1) + 2
 
-        return ans * ans
+            v1 = f(l, r - 1)
+            v2 = f(l + 1, r)
+            return max(v1, v2)
+
+        return f(0, len(s) - 1)
