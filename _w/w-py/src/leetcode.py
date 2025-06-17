@@ -1,23 +1,21 @@
 class Solution:
-    def minPathSum(self, grid: List[List[int]]) -> int:
-        m, n = len(grid), len(grid[0])
+    def minimumTotal(self, triangle: List[List[int]]) -> int:
+        m = len(triangle)
 
-        dp = [[0 for _ in range(n)] for _ in range(m)]
-        dp[0][0] = grid[0][0]
+        dp = [[triangle[i][j] for j in range(i + 1)] for i in range(m)]
 
-        for i in range(m):
-            for j in range(n):
-                if i == 0 and j == 0:
-                    continue
+        for i in range(1, m):
+            for j in range(i + 1):
+                v1 = dp[i - 1][j - 1] if j >= 1 else sys.maxsize
+                v2 = dp[i - 1][j] if j < len(dp[i - 1]) else sys.maxsize
+                dp[i][j] = min(v1, v2) + triangle[i][j]
 
-                dp[i][j] = grid[i][j] + \
-                    min(dp[i - 1][j] if i >= 1 else 1_000_000_000, dp[i][j - 1] if j >= 1 else 1_000_000_000)
-
-        return dp[-1][-1]
+        return min(dp[-1])
 
 
 """
-1 4 5
-2 7 6
-6 8 7
+2
+3 4
+6 5 7
+4 1 8 3
 """
