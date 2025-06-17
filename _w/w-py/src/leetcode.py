@@ -1,16 +1,14 @@
 class Solution:
     def maximalSquare(self, matrix: List[List[str]]) -> int:
         m, n = len(matrix), len(matrix[0])
-        dp = [[int(matrix[i][j]) for j in range(n)] for i in range(m)]
-        k_bound = min(m, n)
+        dp = [[0 for j in range(n + 1)] for i in range(m + 1)]
+        ans = 0
 
-        for k in range(1, k_bound + 1):
-            for i in range(k, m):
-                for j in range(k, n):
-                    if dp[i][j] < k or dp[i - 1][j] < k or dp[i][j - 1] < k or dp[i - 1][j - 1] < k:
-                        continue
+        for i in range(1, m + 1):
+            for j in range(1, n + 1):
+                if matrix[i - 1][j - 1] == "0":
+                    continue
+                dp[i][j] = min(dp[i - 1][j], dp[i][j - 1], dp[i - 1][j - 1]) + 1
+                ans = max(ans, dp[i][j])
 
-                    dp[i][j] = k + 1
-
-        a = max([max(dp[i]) for i in range(m)])
-        return a * a
+        return ans * ans
