@@ -1,13 +1,16 @@
 class Solution:
-    def minFallingPathSum(self, matrix: List[List[int]]) -> int:
-        n = len(matrix)
-        dp = [[matrix[i][j] for j in range(n)] for i in range(n)]
+    def maximalSquare(self, matrix: List[List[str]]) -> int:
+        m, n = len(matrix), len(matrix[0])
+        dp = [[int(matrix[i][j]) for j in range(n)] for i in range(m)]
+        k_bound = min(m, n)
 
-        for i in range(1, n):
-            for j in range(n):
-                v1 = dp[i - 1][j - 1] if j >= 1 else sys.maxsize
-                v2 = dp[i - 1][j]
-                v3 = dp[i - 1][j + 1] if j + 1 < n else sys.maxsize
-                dp[i][j] = min(v1, v2, v3) + matrix[i][j]
+        for k in range(1, k_bound + 1):
+            for i in range(k, m):
+                for j in range(k, n):
+                    if dp[i][j] < k or dp[i - 1][j] < k or dp[i][j - 1] < k or dp[i - 1][j - 1] < k:
+                        continue
 
-        return min(dp[-1])
+                    dp[i][j] = k + 1
+
+        a = max([max(dp[i]) for i in range(m)])
+        return a * a
