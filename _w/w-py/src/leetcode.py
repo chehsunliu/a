@@ -1,17 +1,20 @@
 class Solution:
-    def longestPalindromeSubseq(self, s: str) -> int:
+    def minDistance(self, word1: str, word2: str) -> int:
         @cache
-        def f(l, r):
-            if l == r:
-                return 1
-            elif l > r:
-                return 0
+        def f(i: int, j: int):
+            if j >= len(word2):
+                return len(word1) - i
 
-            if s[l] == s[r]:
-                return f(l + 1, r - 1) + 2
+            if i >= len(word1):
+                return len(word2) - j
 
-            v1 = f(l, r - 1)
-            v2 = f(l + 1, r)
-            return max(v1, v2)
+            if word1[i] == word2[j]:
+                return f(i + 1, j + 1)
 
-        return f(0, len(s) - 1)
+            return min(
+                f(i, j + 1), # insert
+                f(i + 1, j), # delete
+                f(i + 1, j + 1), # replace
+            ) + 1
+
+        return f(0, 0)
