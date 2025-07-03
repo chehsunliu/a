@@ -1,21 +1,20 @@
 class Solution:
-    def longestArithSeqLength(self, nums: List[int]) -> int:
-        dp = [[0] * 1001 for _ in range(501)]
+    def longestCommonSubsequence(self, text1: str, text2: str) -> int:
+        dp = [[0] * (len(text2) + 1) for _ in range(len(text1) + 1)]
 
-        ans = 0
-        for i in range(len(nums) - 1, -1, -1):
-            for j in range(i + 1, len(nums)):
-                v1, v2 = nums[i], nums[j]
-                diff = v2 - v1
-                if diff == 0:
-                    continue
-                dp[v1][diff + 500] = dp[v2][diff + 500] + 1
-                ans = max(dp[v1][diff + 500], ans)
+        for i1 in range(len(text1)):
+            for i2 in range(len(text2)):
+                if text1[i1] == text2[i2]:
+                    dp[i1 + 1][i2 + 1] = dp[i1][i2] + 1
+                else:
+                    dp[i1 + 1][i2 + 1] = max(dp[i1 + 1][i2], dp[i1][i2 + 1])
 
-        ans += 1
-        dp2 = {}
-        for v in nums:
-            dp2[v] = dp2.get(v, 0) + 1
-            ans = max(ans, dp2[v])
+        return dp[-1][-1]
 
-        return ans
+
+"""
+dp[0][x] = 0
+dp[x][0] = 0
+
+dp[]
+"""
