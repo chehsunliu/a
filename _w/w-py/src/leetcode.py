@@ -1,18 +1,16 @@
 class Solution:
-    def maxUncrossedLines(self, nums1: List[int], nums2: List[int]) -> int:
-        dp = [[0] * (len(nums2) + 1) for _ in range(len(nums1) + 1)]
+    def minimumTotal(self, triangle: List[List[int]]) -> int:
+        for i in range(1, len(triangle)):
+            cols = len(triangle[i])
 
-        for i in range(len(nums1)):
-            for j in range(len(nums2)):
-                if nums1[i] == nums2[j]:
-                    dp[i + 1][j + 1] = 1 + dp[i][j]
+            for j in range(cols):
+                if j - 1 >= 0 and j < cols - 1:
+                    v = min(triangle[i - 1][j - 1], triangle[i - 1][j])
+                elif j - 1 >= 0:
+                    v = triangle[i - 1][j - 1]
                 else:
-                    dp[i + 1][j + 1] = max(dp[i + 1][j], dp[i][j + 1])
+                    v = triangle[i - 1][j]
 
-        return dp[-1][-1]
+                triangle[i][j] += v
 
-
-"""
-2 5 1 2 5
-10 5 2 1 5 2
-"""
+        return min(triangle[-1])
