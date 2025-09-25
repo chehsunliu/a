@@ -1,22 +1,11 @@
 class Solution:
-    def isAnagram(self, s: str, t: str) -> bool:
-        def f(ss: str):
-            d = {}
-            for c in ss:
-                d[c] = d.get(c, 0) + 1
-            return d
+    def twoSum(self, nums: List[int], target: int) -> List[int]:
+        mem = dict()
 
-        freq1 = f(s)
-        freq2 = f(t)
+        for i, v in enumerate(nums):
+            if target - v in mem:
+                return [mem[target - v], i]
 
-        if len(freq1) != len(freq2):
-            return False
+            mem[v] = i
 
-        for k, v in freq1.items():
-            if k not in freq2:
-                return False
-
-            if freq2[k] != v:
-                return False
-
-        return True
+        assert False
