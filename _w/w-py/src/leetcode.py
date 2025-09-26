@@ -13,8 +13,14 @@ class Solution:
                 while k < len(nums) and nums[i] + nums[j] > nums[k]:
                     k += 1
 
-                if k - j - 1 > 0:
+                if k - j - 1 <= 0:
+                    continue
+
+                if k < len(nums):
                     ans += k - j - 1
+                else:
+                    ans += (k - j - 1) * (len(nums) - j) // 2
+                    break
 
         return ans
 
