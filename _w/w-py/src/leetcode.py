@@ -1,14 +1,15 @@
+import bisect
+
+
 class Solution:
-    def twoSum(self, numbers: List[int], target: int) -> List[int]:
-        l, r = 0, len(numbers) - 1
+    def triangleNumber(self, nums: List[int]) -> int:
+        nums = sorted(nums)
 
-        while l < r:
-            if numbers[l] + numbers[r] == target:
-                return [l + 1, r + 1]
+        ans = 0
+        for i in range(len(nums)):
+            for j in range(i + 1, len(nums)):
+                v = nums[i] + nums[j] - 1
+                k = bisect.bisect_right(nums, v, lo=j + 1)
+                ans += k - j - 1
 
-            if numbers[l] + numbers[r] > target:
-                r -= 1
-            else:
-                l += 1
-
-        assert False
+        return ans
