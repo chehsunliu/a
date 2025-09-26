@@ -6,23 +6,21 @@ class Solution:
         nums = sorted(nums)
         ans = 0
 
-        for i in range(len(nums) - 2):
-            if nums[i] == 0:
-                continue
+        for k in range(len(nums) - 1, 1, -1):
+            i, j = 0, k - 1
 
-            k = i + 2
-
-            for j in range(i + 1, len(nums)):
-                while k < len(nums) and nums[i] + nums[j] > nums[k]:
-                    k += 1
-
-                ans += k - j - 1
+            while i < j:
+                if nums[i] + nums[j] > nums[k]:
+                    ans += j - i
+                    j -= 1
+                else:
+                    i += 1
 
         return ans
 
 
 """
-3 4 5 6 6 7 8
-^ ^       *
-^   ^       *
+2 3 4 4
+i   j k 2
+i j k   1
 """
