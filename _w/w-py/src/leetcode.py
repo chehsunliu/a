@@ -1,10 +1,16 @@
 class Solution:
-    def maxProfit(self, prices: List[int]) -> int:
-        max_so_far = prices[-1]
-        ans = 0
+    def lengthOfLongestSubstring(self, s: str) -> int:
+        met = set()
+        l, r = 0, 0
+        max_count = 0
 
-        for i in reversed(range(len(prices) - 1)):
-            ans = max(ans, max_so_far - prices[i])
-            max_so_far = max(max_so_far, prices[i])
+        while r < len(s):
+            while s[r] in met:
+                met.remove(s[l])
+                l += 1
 
-        return ans
+            met.add(s[r])
+            r += 1
+            max_count = max(max_count, r - l)
+
+        return max_count
