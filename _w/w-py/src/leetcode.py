@@ -1,37 +1,17 @@
 class Solution:
-    def generateParenthesis(self, n: int) -> List[str]:
-        """
-        f1 = ()
+    def dailyTemperatures(self, temperatures: List[int]) -> List[int]:
+        ans = [0] * len(temperatures)
 
-        f2 = () f1  = ()()
-           = ( f1 ) = (())
+        stack = []
+        for i, t in enumerate(temperatures):
+            while stack:
+                i0, t0 = stack[-1]
+                if t0 >= t:
+                    break
 
-        f3 = () f2  = ()()() ()(())
-           = f2 ()  = ()()() (())()
-           = ( f2 ) = (()()) ((()))
-        """
+                ans[i0] = i - i0
+                stack.pop()
 
-        dp: dict[int, set[str]] = {}
-        dp[1] = {"()"}
+            stack.append((i, t))
 
-        def f(n: int) -> set[str]:
-            if n in dp:
-                return dp[n]
-
-            out = set()
-
-            for k in range(1, n):
-                ss1 = f(k)
-                ss2 = f(n - k)
-
-                for s1 in ss1:
-                    for s2 in ss2:
-                        out.add(s1 + s2)
-
-            for s in f(n - 1):
-                out.add(f"({s})")
-
-            dp[n] = out
-            return out
-
-        return list(f(n))
+        return ans
