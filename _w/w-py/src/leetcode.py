@@ -1,41 +1,37 @@
-def add(a: int, b: int) -> int:
-    return a + b
-
-
-def sub(a: int, b: int) -> int:
-    return a - b
-
-
-def mul(a: int, b: int) -> int:
-    return a * b
-
-
-def div(a: int, b: int) -> int:
-    is_negative = a * b < 0
-    return (-1 if is_negative else 1) * (abs(a) // abs(b))
-
-
-ops = {
-    "+": add,
-    "-": sub,
-    "*": mul,
-    "/": div
-}
-
-
 class Solution:
-    def evalRPN(self, tokens: List[str]) -> int:
-        stack = []
-        for c in tokens:
-            if c not in ops:
-                stack.append(int(c))
-                continue
+    def generateParenthesis(self, n: int) -> List[str]:
+        """
+        f1 = ()
 
-            op = ops[c]
-            v2 = stack.pop()
-            v1 = stack.pop()
-            v = op(v1, v2)
-            stack.append(v)
+        f2 = () f1  = ()()
+           = ( f1 ) = (())
 
-        assert len(stack) == 1
-        return stack[0]
+        f3 = () f2  = ()()() ()(())
+           = f2 ()  = ()()() (())()
+           = ( f2 ) = (()()) ((()))
+        """
+
+        dp: dict[int, set[str]] = {}
+        dp[1] = {"()"}
+
+        def f(n: int) -> set[str]:
+            if n in dp:
+                return dp[n]
+
+            out = set()
+
+            for k in range(1, n):
+                ss1 = f(k)
+                ss2 = f(n - k)
+
+                for s1 in ss1:
+                    for s2 in ss2:
+                        out.add(s1 + s2)
+
+            for s in f(n - 1):
+                out.add(f"({s})")
+
+            dp[n] = out
+            return out
+
+        return list(f(n))
