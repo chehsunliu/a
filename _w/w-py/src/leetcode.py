@@ -1,14 +1,21 @@
+pairs = {
+    ")": "(",
+    "}": "{",
+    "]": "[",
+}
+
+
 class Solution:
-    def largestPerimeter(self, nums: List[int]) -> int:
-        """
-        30 50 55 70 79 80 10000
-        ^     ^        ^
-        """
+    def isValid(self, s: str) -> bool:
+        stack = []
+        for c in s:
+            if c not in pairs:
+                stack.append(c)
+                continue
 
-        nums = sorted(nums)
+            if len(stack) == 0 or stack[-1] != pairs[c]:
+                return False
 
-        for i in range(len(nums) - 1, 1, -1):
-            if nums[i] < nums[i - 1] + nums[i - 2]:
-                return nums[i] + nums[i - 1] + nums[i - 2]
+            stack.pop()
 
-        return 0
+        return len(stack) == 0
