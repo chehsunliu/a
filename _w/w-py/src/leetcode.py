@@ -1,30 +1,41 @@
-class MinStack:
-
-    def __init__(self):
-        self.stack = []
-        self.min = []
-
-    def push(self, val: int) -> None:
-        self.stack.append(val)
-        if len(self.min) > 0:
-            self.min.append(min(self.min[-1], val))
-        else:
-            self.min.append(val)
-
-    def pop(self) -> None:
-        self.stack.pop()
-        self.min.pop()
-
-    def top(self) -> int:
-        return self.stack[-1]
-
-    def getMin(self) -> int:
-        return self.min[-1]
+def add(a: int, b: int) -> int:
+    return a + b
 
 
-# Your MinStack object will be instantiated and called as such:
-# obj = MinStack()
-# obj.push(val)
-# obj.pop()
-# param_3 = obj.top()
-# param_4 = obj.getMin()
+def sub(a: int, b: int) -> int:
+    return a - b
+
+
+def mul(a: int, b: int) -> int:
+    return a * b
+
+
+def div(a: int, b: int) -> int:
+    is_negative = a * b < 0
+    return (-1 if is_negative else 1) * (abs(a) // abs(b))
+
+
+ops = {
+    "+": add,
+    "-": sub,
+    "*": mul,
+    "/": div
+}
+
+
+class Solution:
+    def evalRPN(self, tokens: List[str]) -> int:
+        stack = []
+        for c in tokens:
+            if c not in ops:
+                stack.append(int(c))
+                continue
+
+            op = ops[c]
+            v2 = stack.pop()
+            v1 = stack.pop()
+            v = op(v1, v2)
+            stack.append(v)
+
+        assert len(stack) == 1
+        return stack[0]
