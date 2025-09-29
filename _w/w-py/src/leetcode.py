@@ -1,19 +1,19 @@
+# Definition for singly-linked list.
+# class ListNode:
+#     def __init__(self, val=0, next=None):
+#         self.val = val
+#         self.next = next
 class Solution:
-    def minEatingSpeed(self, piles: List[int], h: int) -> int:
-        l, r = 1, max(piles)
+    def reverseList(self, head: Optional[ListNode]) -> Optional[ListNode]:
+        dummy = ListNode()
 
-        def z(k: int) -> int:
-            return sum([p // k + (p % k > 0) for p in piles])
+        def f(node: ListNode | None):
+            if not node:
+                return dummy
 
-        while l <= r:
-            m = (l + r) // 2
-            hm = z(m)
+            f(node.next).next = node
+            node.next = None
+            return node
 
-            if hm == h:
-                r = m - 1
-            elif hm > h:
-                l = m + 1
-            else:
-                r = m - 1
-
-        return l
+        f(head)
+        return dummy.next
