@@ -1,17 +1,14 @@
 class Solution:
-    def dailyTemperatures(self, temperatures: List[int]) -> List[int]:
-        ans = [0] * len(temperatures)
+    def search(self, nums: List[int], target: int) -> int:
+        l, r = 0, len(nums) - 1
 
-        stack = []
-        for i, t in enumerate(temperatures):
-            while stack:
-                i0, t0 = stack[-1]
-                if t0 >= t:
-                    break
+        while l <= r:
+            m = (l + r) // 2
+            if nums[m] == target:
+                return m
+            elif nums[m] > target:
+                r = m - 1
+            else:
+                l = m + 1
 
-                ans[i0] = i - i0
-                stack.pop()
-
-            stack.append((i, t))
-
-        return ans
+        return -1
