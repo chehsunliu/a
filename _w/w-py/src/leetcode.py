@@ -1,28 +1,19 @@
 class Solution:
-    def searchMatrix(self, matrix: List[List[int]], target: int) -> bool:
-        r0, r1 = 0, len(matrix) - 1
+    def minEatingSpeed(self, piles: List[int], h: int) -> int:
+        l, r = 1, max(piles)
 
-        def f(arr: list[int]) -> bool:
-            l, r = 0, len(arr) - 1
-            while l <= r:
-                m = (l + r) // 2
-                if arr[m] == target:
-                    return True
-                elif arr[m] < target:
-                    l = m + 1
-                else:
-                    r = m - 1
-            return False
+        def z(k: int) -> int:
+            return sum([p // k + (p % k > 0) for p in piles])
 
-        while r0 <= r1:
-            mr = (r0 + r1) // 2
+        while l <= r:
+            m = (l + r) // 2
+            hm = z(m)
 
-            if matrix[mr][0] <= target <= matrix[mr][-1]:
-                return f(matrix[mr])
-
-            if matrix[mr][-1] < target:
-                r0 = mr + 1
+            if hm == h:
+                r = m - 1
+            elif hm > h:
+                l = m + 1
             else:
-                r1 = mr - 1
+                r = m - 1
 
-        return False
+        return l
