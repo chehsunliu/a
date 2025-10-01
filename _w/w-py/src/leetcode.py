@@ -1,12 +1,23 @@
+# Definition for a binary tree node.
+# class TreeNode:
+#     def __init__(self, val=0, left=None, right=None):
+#         self.val = val
+#         self.left = left
+#         self.right = right
 class Solution:
-    def numWaterBottles(self, numBottles: int, numExchange: int) -> int:
-        ans, empty = 0, 0
+    def invertTree(self, root: Optional[TreeNode]) -> Optional[TreeNode]:
+        if not root:
+            return None
 
-        while numBottles:
-            ans += numBottles
-            empty += numBottles
+        queue = deque()
+        queue.append(root)
 
-            numBottles = empty // numExchange
-            empty %= numExchange
+        while queue:
+            node = queue.popleft()
+            node.left, node.right = node.right, node.left
+            if node.left:
+                queue.append(node.left)
+            if node.right:
+                queue.append(node.right)
 
-        return ans
+        return root
