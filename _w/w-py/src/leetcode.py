@@ -5,21 +5,19 @@
 #         self.left = left
 #         self.right = right
 class Solution:
-    def maxDepth(self, root: Optional[TreeNode]) -> int:
-        if not root:
-            return 0
+    def diameterOfBinaryTree(self, root: Optional[TreeNode]) -> int:
+        ans = 0
 
-        queue = deque()
-        queue.append((root, 1))
+        def f(node: TreeNode | None):
+            nonlocal ans
 
-        max_depth = 0
-        while queue:
-            node, depth = queue.popleft()
-            max_depth = max(max_depth, depth)
+            if not node:
+                return 0
 
-            if node.left:
-                queue.append((node.left, depth + 1))
-            if node.right:
-                queue.append((node.right, depth + 1))
+            d1, d2 = f(node.left), f(node.right)
+            ans = max(ans, d1 + d2)
+            return 1 + max(d1, d2)
 
-        return max_depth
+        f(root)
+
+        return ans
