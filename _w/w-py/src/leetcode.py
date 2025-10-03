@@ -1,26 +1,16 @@
-# Definition for a binary tree node.
-# class TreeNode:
-#     def __init__(self, val=0, left=None, right=None):
-#         self.val = val
-#         self.left = left
-#         self.right = right
+class KthLargest:
+    def __init__(self, k: int, nums: List[int]):
+        self.k = k
+        self.nums = nums
+        heapq.heapify(self.nums)
+
+    def add(self, val: int) -> int:
+        heapq.heappush(self.nums, val)
+        while len(self.nums) > self.k:
+            heapq.heappop(self.nums)
+        return self.nums[0]
 
 
-def is_same_tree(p: TreeNode | None, q: TreeNode | None) -> bool:
-    if not p and not q:
-        return True
-
-    if (p and not q) or (not p and q) or (p.val != q.val):
-        return False
-
-    return is_same_tree(p.left, q.left) and is_same_tree(p.right, q.right)
-
-
-class Solution:
-    def isSubtree(self, root: Optional[TreeNode], subRoot: Optional[TreeNode]) -> bool:
-        def f(node: TreeNode | None):
-            if not node:
-                return not subRoot
-            return is_same_tree(node, subRoot) or f(node.left) or f(node.right)
-
-        return f(root)
+# Your KthLargest object will be instantiated and called as such:
+# obj = KthLargest(k, nums)
+# param_1 = obj.add(val)
