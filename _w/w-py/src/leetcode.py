@@ -1,23 +1,30 @@
-# Definition for a binary tree node.
-# class TreeNode:
-#     def __init__(self, val=0, left=None, right=None):
-#         self.val = val
-#         self.left = left
-#         self.right = right
 class Solution:
-    def diameterOfBinaryTree(self, root: Optional[TreeNode]) -> int:
-        ans = 0
+    def restoreIpAddresses(self, s: str) -> List[str]:
+        ans = []
 
-        def f(node: TreeNode | None):
-            nonlocal ans
+        def f(z: str, ip: list[str]):
+            if len(z) == 0:
+                if len(ip) == 4:
+                    ans.append(".".join(ip))
+                    return
+                return
 
-            if not node:
-                return 0
+            if len(ip) >= 4:
+                return
 
-            d1, d2 = f(node.left), f(node.right)
-            ans = max(ans, d1 + d2)
-            return 1 + max(d1, d2)
+            for i in range(1, len(z) + 1):
+                token: str = z[:i]
+                v = int(token)
+                if v > 255:
+                    return
+                if v != 0 and token[0] == "0":
+                    return
+                if v == 0 and len(token) > 1:
+                    return
 
-        f(root)
+                ip.append(token)
+                f(z[i:], ip)
+                ip.pop()
 
+        f(s, [])
         return ans
