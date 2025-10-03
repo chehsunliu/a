@@ -5,20 +5,11 @@
 #         self.left = left
 #         self.right = right
 class Solution:
-    def isBalanced(self, root: Optional[TreeNode]) -> bool:
-        ans = True
+    def isSameTree(self, p: Optional[TreeNode], q: Optional[TreeNode]) -> bool:
+        if not p and not q:
+            return True
 
-        def f(node: TreeNode | None):
-            nonlocal ans
+        if (p and not q) or (not p and q) or (p.val != q.val):
+            return False
 
-            if not node:
-                return 0
-
-            d1 = f(node.left)
-            d2 = f(node.right)
-            ans = ans and abs(d1 - d2) <= 1
-
-            return 1 + max(d1, d2)
-
-        f(root)
-        return ans
+        return self.isSameTree(p.left, q.left) and self.isSameTree(p.right, q.right)
