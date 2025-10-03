@@ -4,12 +4,23 @@
 #         self.val = val
 #         self.left = left
 #         self.right = right
+
+
+def is_same_tree(p: TreeNode | None, q: TreeNode | None) -> bool:
+    if not p and not q:
+        return True
+
+    if (p and not q) or (not p and q) or (p.val != q.val):
+        return False
+
+    return is_same_tree(p.left, q.left) and is_same_tree(p.right, q.right)
+
+
 class Solution:
-    def isSameTree(self, p: Optional[TreeNode], q: Optional[TreeNode]) -> bool:
-        if not p and not q:
-            return True
+    def isSubtree(self, root: Optional[TreeNode], subRoot: Optional[TreeNode]) -> bool:
+        def f(node: TreeNode | None):
+            if not node:
+                return not subRoot
+            return is_same_tree(node, subRoot) or f(node.left) or f(node.right)
 
-        if (p and not q) or (not p and q) or (p.val != q.val):
-            return False
-
-        return self.isSameTree(p.left, q.left) and self.isSameTree(p.right, q.right)
+        return f(root)
