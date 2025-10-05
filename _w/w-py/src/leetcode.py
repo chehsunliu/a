@@ -1,12 +1,11 @@
 class Solution:
-    def lastStoneWeight(self, stones: List[int]) -> int:
-        ws = [-w for w in stones]
-        heapq.heapify(ws)
+    def kClosest(self, points: List[List[int]], k: int) -> List[List[int]]:
+        hs = []
+        for x, y in points:
+            heapq.heappush(hs, (x ** 2 + y ** 2, [x, y]))
 
-        while len(ws) >= 2:
-            w1 = -heapq.heappop(ws)
-            w2 = -heapq.heappop(ws)
-            if w1 != w2:
-                heapq.heappush(ws, -abs(w1 - w2))
+        ans = []
+        for _ in range(k):
+            ans.append(heapq.heappop(hs)[1])
 
-        return -ws[0] if ws else 0
+        return ans
