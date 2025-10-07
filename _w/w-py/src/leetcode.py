@@ -1,6 +1,16 @@
 class Solution:
-    def findKthLargest(self, nums: List[int], k: int) -> int:
-        heapq.heapify(nums)
-        for _ in range(len(nums) - k):
-            heapq.heappop(nums)
-        return nums[0]
+    def subsets(self, nums: List[int]) -> List[List[int]]:
+        ans = []
+
+        def f(i: int, local_ans: list[int]):
+            if i >= len(nums):
+                ans.append(local_ans[:])
+                return
+
+            local_ans.append(nums[i])
+            f(i + 1, local_ans)
+            local_ans.pop()
+            f(i + 1, local_ans)
+
+        f(0, [])
+        return ans
