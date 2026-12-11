@@ -2,36 +2,31 @@ use std::cmp::{max, min};
 use std::collections::HashMap;
 use std::io::Read;
 
+const WAYPOINTS: &[u8] = b"oygbvr";
+
 // 2^32 = (2^10)^3 * 4 ~= 10^9 * 4
 fn main() -> std::io::Result<()> {
     let mut buf = String::new();
 
     std::io::stdin().read_to_string(&mut buf)?;
-    let ids: Vec<i32> = buf
-        .trim()
-        .split_ascii_whitespace()
-        .map(|token| token.parse::<i32>().unwrap())
-        .collect();
 
-    println!("{}", solve(&ids));
+    let buf: Vec<u8> = buf.trim().bytes().collect();
+    println!("{}", solve(&buf));
 
     Ok(())
 }
 
-fn solve(ids: &Vec<i32>) -> i32 {
-    let mut counts: HashMap<i32, i32> = HashMap::new();
-    for id in ids {
-        if !counts.contains_key(id) {
-            counts.insert(*id, 0);
+fn solve(ps: &Vec<u8>) -> i32 {
+    let mut w_idx: usize = 0;
+    let mut ans = 0;
+    for &p in ps {
+        while p != WAYPOINTS[w_idx] {
+            w_idx = (w_idx + 1) % WAYPOINTS.len();
+            ans += 1;
         }
-        *counts.get_mut(id).unwrap() += 1;
-    }
 
-    let mut count_revs: Vec<(i32, i32)> = vec![];
-    for (id, count) in counts {
-        count_revs.push((count, id));
+        w_idx = (w_idx + 1) % WAYPOINTS.len();
+        ans += 1;
     }
-    count_revs.sort();
-
-    count_revs[0].1 * count_revs[1].1 * count_revs[2].1
+    ans
 }
