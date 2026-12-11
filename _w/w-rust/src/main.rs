@@ -5,55 +5,61 @@ use std::io::Read;
 // 2^32 = (2^10)^3 * 4 ~= 10^9 * 4
 fn main() -> std::io::Result<()> {
     let mut buf = String::new();
-    let mut map: Vec<Vec<char>> = vec![];
+    let mut lines: Vec<Vec<char>> = vec![];
 
     while std::io::stdin().read_line(&mut buf)? > 0 {
-        map.push(buf.trim().chars().collect());
+        lines.push(buf.trim().chars().collect());
         buf.clear();
     }
 
-    println!("{}", solve(map));
+    println!("{}", solve(lines));
 
     Ok(())
 }
 
-fn solve(map: Vec<Vec<char>>) -> i32 {
+fn solve(lines: Vec<Vec<char>>) -> u32 {
     let mut ans = 0;
-    let mut trees = vec![];
 
-    for i in 0..map.len() {
-        for j in 0..map[0].len() {
-            if map[i][j] == '#' {
-                trees.push((i as i32, j as i32));
-            }
-        }
-    }
+    for line in lines {
+        for length in 1..line.len() + 1 {
+            let mut instructions: Vec<char> = Vec::from(&line[0..length]);
+            let mut is_valid_instruction = true;
 
-    for a in 0..trees.len() {
-        for b in a + 1..trees.len() {
-            let t0 = trees[a];
-            let t1 = trees[b];
+            for i in 0..line.len() {
+                let instruction_idx = i % instructions.len();
+                if line[i] == instructions[instruction_idx] {
+                    continue;
+                }
 
-            if t0.0 > t1.0 || t0.1 >= t1.1 {
-                continue;
-            }
+                if line[i] == '?' {
+                    continue;
+                }
 
-            let diff_r = t1.0 - t0.0;
-            let diff_c = t1.1 - t0.1;
+                if instructions[instruction_idx] == '?' {
+                    instructions[instruction_idx] = line[i];
+                    continue;
+                }
 
-            let t2 = (t0.0 + diff_c, t0.1 - diff_r);
-            if t2.0 as usize >= map.len() || t2.1 < 0 || map[t2.0 as usize][t2.1 as usize] != '#' {
-                continue;
+                is_valid_instruction = false;
+                break;
             }
 
-            let t3 = (t1.0 + diff_c, t1.1 - diff_r);
-            if t3.0 as usize >= map.len() || t3.1 < 0 || map[t3.0 as usize][t3.1 as usize] != '#' {
-                continue;
+            if is_valid_instruction {
+                println!(
+                    "{}: {} ({})",
+                    z(&line),
+                    z(&instructions),
+                    instructions.len()
+                );
+                ans += instructions.len() as u32;
+                break;
             }
-
-            ans += 1
         }
     }
 
     ans
+}
+
+fn z(line: &[char]) -> String {
+    line.iter().collect()
 }
