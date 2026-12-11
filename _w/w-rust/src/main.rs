@@ -1,63 +1,37 @@
 use std::cmp::{max, min};
+use std::collections::HashMap;
+use std::io::Read;
 
 // 2^32 = (2^10)^3 * 4 ~= 10^9 * 4
 fn main() -> std::io::Result<()> {
     let mut buf = String::new();
 
-    std::io::stdin().read_line(&mut buf)?;
-    let (_, m) = buf.trim().split_once(' ').unwrap();
-    let m = m.parse::<i32>().unwrap();
-    buf.clear();
-
-    std::io::stdin().read_line(&mut buf)?;
-    let xs: Vec<i32> = buf
+    std::io::stdin().read_to_string(&mut buf)?;
+    let ids: Vec<i32> = buf
         .trim()
         .split_ascii_whitespace()
-        .map(|s| s.parse::<i32>().unwrap())
+        .map(|token| token.parse::<i32>().unwrap())
         .collect();
-    buf.clear();
 
-    println!("{}", solve(&xs, m));
+    println!("{}", solve(&ids));
 
     Ok(())
 }
 
-fn solve(xs: &Vec<i32>, m: i32) -> i32 {
-    f(xs, m, 0, 0)
-}
-
-fn f(xs: &Vec<i32>, m: i32, i: usize, prev_x: i32) -> i32 {
-    if i == 0 {
-        return if xs[i] == 0 {
-            let mut count = 0;
-            for j in 1..=m {
-                count = (count + f(xs, m, i + 1, j)) % 1_000_000_007;
-            }
-            count
-        } else {
-            f(xs, m, i + 1, xs[i])
+fn solve(ids: &Vec<i32>) -> i32 {
+    let mut counts: HashMap<i32, i32> = HashMap::new();
+    for id in ids {
+        if !counts.contains_key(id) {
+            counts.insert(*id, 0);
         }
-    }
-    
-    if i == xs.len() {
-        return 1;
+        *counts.get_mut(id).unwrap() += 1;
     }
 
-    if xs[i] == 0 {
-        let mut count = 0;
-        if prev_x - 1 > 0 {
-            count = (count + f(xs, m, i + 1, prev_x - 1)) % 1_000_000_007;
-        }
-        count = (count + f(xs, m, i + 1, prev_x)) % 1_000_000_007;
-        if prev_x <= m - 1 {
-            count = (count + f(xs, m, i + 1, prev_x + 1)) % 1_000_000_007;
-        }
-        count
-    } else {
-        if xs[i].abs_diff(prev_x) > 1 {
-            0
-        } else {
-            f(xs, m, i + 1, xs[i])
-        }
+    let mut count_revs: Vec<(i32, i32)> = vec![];
+    for (id, count) in counts {
+        count_revs.push((count, id));
     }
+    count_revs.sort_by(|a, b| b.0.cmp(&a.0));
+
+    count_revs[0].1 * count_revs[1].1 * count_revs[2].1
 }
