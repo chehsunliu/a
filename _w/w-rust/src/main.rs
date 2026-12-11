@@ -10,7 +10,13 @@ fn main() -> std::io::Result<()> {
 
     std::io::stdin().read_to_string(&mut buf)?;
 
-    let buf: Vec<u8> = buf.trim().bytes().collect();
+    let mut weights: HashMap<u8, u8> = HashMap::new();
+    for (i, v) in WAYPOINTS.iter().enumerate() {
+        weights.insert(*v, i as u8);
+    }
+
+    let mut buf: Vec<u8> = buf.trim().bytes().collect();
+    buf.sort_by(|a, b| weights[b].cmp(&weights[a]));
     println!("{}", solve(&buf));
 
     Ok(())
