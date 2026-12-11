@@ -31,7 +31,7 @@ fn solve(ids: &Vec<i32>) -> i32 {
     for (id, count) in counts {
         count_revs.push((count, id));
     }
-    count_revs.sort_by(|a, b| b.0.cmp(&a.0));
+    count_revs.sort();
 
     count_revs[0].1 * count_revs[1].1 * count_revs[2].1
 }
