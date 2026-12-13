@@ -48,7 +48,7 @@ impl Button {
     }
 
     fn apply(&self, x: i32) -> i32 {
-        match self {
+        let new_value = match self {
             Button::Append(v) => x * 10 + v,
             Button::Multiply(v) => x * v,
             Button::Division(v) => x / v,
@@ -87,6 +87,12 @@ impl Button {
                 x2
             }
             Button::BackSpace => x / 10,
+        };
+
+        if new_value < 10000 {
+            new_value
+        } else {
+            x
         }
     }
 }
@@ -109,41 +115,22 @@ fn main() -> std::io::Result<()> {
 }
 
 fn solve(buttons: Vec<Button>) -> i32 {
-    let mut final_values = HashMap::new();
-    final_values.insert(0, vec![]);
+    let mut final_values = HashSet::new();
+    final_values.insert(0);
 
     f(&mut vec![], 0, &buttons, &mut final_values);
-    let ans = final_values.keys().sum();
-
-    let mut final_values = final_values.iter().map(|v| (v.0, v.1)).collect::<Vec<_>>();
-    final_values.sort();
-    for (v0, v1) in final_values {
-        println!("{}: {}", v0, v1.join(", "));
-    }
-
-    ans
+    final_values.iter().sum()
 }
 
-fn f(
-    indexes: &mut Vec<usize>,
-    value: i32,
-    buttons: &Vec<Button>,
-    final_values: &mut HashMap<i32, Vec<String>>,
-) {
-    if indexes.len() >= 3 {
-        return;
-    }
-
+fn f(indexes: &mut Vec<usize>, value: i32, buttons: &Vec<Button>, final_values: &mut HashSet<i32>) {
     for index in 0..buttons.len() {
-        indexes.push(index);
         let new_value = buttons[index].apply(value);
-
-        let s: String = indexes.iter().map(|i| buttons[*i].to_str()).collect();
-        if final_values.contains_key(&new_value) {
-            final_values.get_mut(&new_value).unwrap().push(s);
-        } else {
-            final_values.insert(new_value, vec![s]);
+        if final_values.contains(&new_value) {
+            continue;
         }
+
+        indexes.push(index);
+        final_values.insert(new_value);
 
         f(indexes, new_value, buttons, final_values);
         indexes.pop();
