@@ -1,138 +1,96 @@
-use std::collections::{HashMap, HashSet};
-use std::io::Read;
+use std::cmp::max;
+use std::collections::{HashMap, HashSet, VecDeque};
 
 #[derive(Debug)]
-enum Button {
-    Append(i32),
-    Multiply(i32),
-    Division(i32),
-    Replace(i32, i32),
-    Octal,
-    BackSpace,
+struct NodeInfo {
+    distances: [i32; 4],
+    children: HashSet<i32>,
 }
 
-impl Button {
-    fn from_str(text: &str) -> Button {
-        let text = &text[1..text.len() - 1];
-        match text {
-            "oct" => Button::Octal,
-            "bksp" => Button::BackSpace,
-            _ => {
-                let text: Vec<char> = text.chars().collect();
-                if text.len() == 1 {
-                    Button::Append(text[0] as i32 - '0' as i32)
-                } else if text[0] == '*' {
-                    Button::Multiply(text[1] as i32 - '0' as i32)
-                } else if text[0] == '/' {
-                    Button::Division(text[1] as i32 - '0' as i32)
-                } else {
-                    let v1 = text[0] as i32 - '0' as i32;
-                    let v2 = text[text.len() - 1] as i32 - '0' as i32;
-                    Button::Replace(v1, v2)
-                }
-            }
+impl NodeInfo {
+    fn new(children: &[i32]) -> NodeInfo {
+        NodeInfo {
+            distances: [0, 0, 0, 0],
+            children: HashSet::from_iter(children.iter().map(|x| *x)),
         }
     }
 
-    fn to_str(&self) -> String {
-        let s = match self {
-            Button::Append(v) => v.to_string(),
-            Button::Multiply(v) => format!("*{}", *v),
-            Button::Division(v) => format!("/{}", *v),
-            Button::Replace(v1, v2) => format!("{}->{}", *v1, *v2),
-            Button::Octal => "oct".to_string(),
-            Button::BackSpace => "bksp".to_string(),
-        };
-
-        format!("[{}]", s)
-    }
-
-    fn apply(&self, x: i32) -> i32 {
-        let new_value = match self {
-            Button::Append(v) => x * 10 + v,
-            Button::Multiply(v) => x * v,
-            Button::Division(v) => x / v,
-            Button::Replace(v1, v2) => {
-                let mut x1 = x;
-                let mut x2 = 0;
-                let mut factor = 1;
-
-                while x1 >= 0 {
-                    let v = x1 % 10;
-                    x2 += factor * if v == *v1 { *v2 } else { v };
-
-                    factor *= 10;
-                    x1 /= 10;
-
-                    if x1 == 0 {
-                        break;
-                    }
-                }
-
-                x2
-            }
-            Button::Octal => {
-                let mut x1 = x;
-                let mut x2 = 0;
-                let mut factor = 1;
-
-                while x1 > 0 {
-                    let v = x1 % 8;
-                    x2 += factor * v;
-
-                    factor *= 10;
-                    x1 /= 8;
-                }
-
-                x2
-            }
-            Button::BackSpace => x / 10,
-        };
-
-        if new_value < 10000 {
-            new_value
-        } else {
-            x
-        }
+    fn add_children(&mut self, children: &[i32]) {
+        children.into_iter().for_each(|x| {
+            self.children.insert(*x);
+        });
     }
 }
 
 // 2^32 = (2^10)^3 * 4 ~= 10^9 * 4
 fn main() -> std::io::Result<()> {
     let mut buf = String::new();
+    let mut nodes: HashMap<i32, NodeInfo> = HashMap::new();
 
-    std::io::stdin().read_to_string(&mut buf)?;
+    while std::io::stdin().read_line(&mut buf)? > 0 {
+        let (s_left, s_right) = buf.trim().split_once('-').unwrap();
+        let l0: i32 = s_left.parse().unwrap();
+        let ls: Vec<i32> = s_right.split(',').map(|x| x.parse().unwrap()).collect();
 
-    let buttons: Vec<Button> = buf
-        .trim()
-        .split_ascii_whitespace()
-        .map(|s| Button::from_str(s))
-        .collect();
+        ls.iter().for_each(|l| {
+            nodes
+                .entry(*l)
+                .or_insert(NodeInfo::new(&[l0]))
+                .add_children(&[l0]);
+        });
 
-    println!("{}", solve(buttons));
+        nodes
+            .entry(l0)
+            .or_insert(NodeInfo::new(&ls))
+            .add_children(&ls);
+        buf.clear();
+    }
+
+    println!("{}", solve(nodes));
 
     Ok(())
 }
 
-fn solve(buttons: Vec<Button>) -> i32 {
-    let mut final_values = HashSet::new();
-    final_values.insert(0);
+fn solve(mut nodes: HashMap<i32, NodeInfo>) -> i32 {
+    let corner_ids = find_corners(&nodes);
 
-    f(&mut vec![], 0, &buttons, &mut final_values);
-    final_values.iter().sum()
+    for (i, corner_id) in corner_ids.iter().enumerate() {
+        let mut queue = VecDeque::<i32>::new();
+        queue.push_back(*corner_id);
+        nodes.get_mut(corner_id).unwrap().distances[i] = 0;
+
+        while let Some(id) = queue.pop_front() {
+            let node = nodes.get(&id).unwrap();
+            let d = node.distances[i];
+
+            for child in node.children.clone() {
+                let child_info = nodes.get_mut(&child).unwrap();
+                if child_info.distances[i] > 0 {
+                    continue;
+                }
+
+                child_info.distances[i] = d + 1;
+                queue.push_back(child);
+            }
+        }
+    }
+
+    // println!("{:#?}", nodes);
+    // println!("{}", nodes.len());
+
+    for (k, v) in nodes {
+        if HashSet::<i32>::from_iter(v.distances).len() == 1 {
+            return k;
+        }
+    }
+
+    panic!("GG");
 }
 
-fn f(indexes: &mut Vec<usize>, value: i32, buttons: &Vec<Button>, final_values: &mut HashSet<i32>) {
-    for index in 0..buttons.len() {
-        let new_value = buttons[index].apply(value);
-        if final_values.contains(&new_value) {
-            continue;
-        }
-
-        indexes.push(index);
-        final_values.insert(new_value);
-
-        f(indexes, new_value, buttons, final_values);
-        indexes.pop();
-    }
+fn find_corners(nodes: &HashMap<i32, NodeInfo>) -> Vec<i32> {
+    nodes
+        .iter()
+        .filter(|(_, v)| v.children.len() == 2)
+        .map(|(k, _)| *k)
+        .collect()
 }
