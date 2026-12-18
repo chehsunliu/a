@@ -2,95 +2,106 @@ use std::cmp::max;
 use std::collections::{HashMap, HashSet, VecDeque};
 
 #[derive(Debug)]
-struct NodeInfo {
-    distances: [i32; 4],
-    children: HashSet<i32>,
+enum LocationInstruction {
+    Absolute {
+        left: String,
+        x: i32,
+        y: i32,
+    },
+    Relative {
+        left: String,
+        right: String,
+        x_offset: i32,
+        y_offset: i32,
+    },
+    Between {
+        left: String,
+        right1: String,
+        right2: String,
+    },
 }
 
-impl NodeInfo {
-    fn new(children: &[i32]) -> NodeInfo {
-        NodeInfo {
-            distances: [0, 0, 0, 0],
-            children: HashSet::from_iter(children.iter().map(|x| *x)),
+impl LocationInstruction {
+    fn from_str(line: &str) -> LocationInstruction {
+        if line.contains("is at") {
+            let (token1, token2) = line.split_once(" is at ").unwrap();
+            let (x, y) = token2.split_once(',').unwrap();
+            LocationInstruction::Absolute {
+                left: token1.to_string(),
+                x: x.parse().unwrap(),
+                y: y.parse().unwrap(),
+            }
+        } else if line.contains("is between") {
+            let (token1, token2) = line.split_once(" is between ").unwrap();
+            let (r1, r2) = token2.split_once(" and ").unwrap();
+            LocationInstruction::Between {
+                left: token1.to_string(),
+                right1: r1.to_string(),
+                right2: r2.to_string(),
+            }
+        } else {
+            let (token1, token2) = line.split_once(" is ").unwrap();
+            let (token2, token3) = token2.split_once(" from ").unwrap();
+            let (x, y) = token2.split_once(',').unwrap();
+            LocationInstruction::Relative {
+                left: token1.to_string(),
+                right: token3.to_string(),
+                x_offset: x.parse().unwrap(),
+                y_offset: y.parse().unwrap(),
+            }
         }
     }
 
-    fn add_children(&mut self, children: &[i32]) {
-        children.into_iter().for_each(|x| {
-            self.children.insert(*x);
-        });
+    fn left(&self) -> &str {
+        match self {
+            LocationInstruction::Absolute { left, .. } => left,
+            LocationInstruction::Relative { left, .. } => left,
+            LocationInstruction::Between { left, .. } => left,
+        }
     }
 }
 
 // 2^32 = (2^10)^3 * 4 ~= 10^9 * 4
 fn main() -> std::io::Result<()> {
     let mut buf = String::new();
-    let mut nodes: HashMap<i32, NodeInfo> = HashMap::new();
+    let mut instructions: HashMap<String, LocationInstruction> = HashMap::new();
 
     while std::io::stdin().read_line(&mut buf)? > 0 {
-        let (s_left, s_right) = buf.trim().split_once('-').unwrap();
-        let l0: i32 = s_left.parse().unwrap();
-        let ls: Vec<i32> = s_right.split(',').map(|x| x.parse().unwrap()).collect();
-
-        ls.iter().for_each(|l| {
-            nodes
-                .entry(*l)
-                .or_insert(NodeInfo::new(&[l0]))
-                .add_children(&[l0]);
-        });
-
-        nodes
-            .entry(l0)
-            .or_insert(NodeInfo::new(&ls))
-            .add_children(&ls);
+        let instruction = LocationInstruction::from_str(buf.trim());
+        instructions.insert(instruction.left().to_string(), instruction);
         buf.clear();
     }
 
-    println!("{}", solve(nodes));
+    println!("{}", solve(instructions));
 
     Ok(())
 }
 
-fn solve(mut nodes: HashMap<i32, NodeInfo>) -> i32 {
-    let corner_ids = find_corners(&nodes);
-
-    for (i, corner_id) in corner_ids.iter().enumerate() {
-        let mut queue = VecDeque::<i32>::new();
-        queue.push_back(*corner_id);
-        nodes.get_mut(corner_id).unwrap().distances[i] = 0;
-
-        while let Some(id) = queue.pop_front() {
-            let node = nodes.get(&id).unwrap();
-            let d = node.distances[i];
-
-            for child in node.children.clone() {
-                let child_info = nodes.get_mut(&child).unwrap();
-                if child_info.distances[i] > 0 {
-                    continue;
-                }
-
-                child_info.distances[i] = d + 1;
-                queue.push_back(child);
-            }
-        }
-    }
-
-    // println!("{:#?}", nodes);
-    // println!("{}", nodes.len());
-
-    for (k, v) in nodes {
-        if HashSet::<i32>::from_iter(v.distances).len() == 1 {
-            return k;
-        }
-    }
-
-    panic!("GG");
+fn solve(instructions: HashMap<String, LocationInstruction>) -> String {
+    let (x, y) = f("SHOVEL", &instructions);
+    format!("{},{}", x, y)
 }
 
-fn find_corners(nodes: &HashMap<i32, NodeInfo>) -> Vec<i32> {
-    nodes
-        .iter()
-        .filter(|(_, v)| v.children.len() == 2)
-        .map(|(k, _)| *k)
-        .collect()
+fn f(target: &str, instructions: &HashMap<String, LocationInstruction>) -> (i32, i32) {
+    match instructions.get(target).unwrap() {
+        LocationInstruction::Absolute { left: _, x, y } => (*x, *y),
+        LocationInstruction::Relative {
+            left: _,
+            right,
+            x_offset,
+            y_offset,
+        } => {
+            let (x, y) = f(right, instructions);
+            (x + x_offset, y + y_offset)
+        }
+        LocationInstruction::Between {
+            left: _,
+            right1,
+            right2,
+        } => {
+            let (x1, y1) = f(right1, instructions);
+            let (x2, y2) = f(right2, instructions);
+            ((x1 + x2) / 2, (y1 + y2) / 2)
+        }
+    }
 }
