@@ -1,5 +1,86 @@
 use std::collections::{HashMap, HashSet};
 
+enum Direction {
+    Above,
+    Below,
+    Left,
+    Right,
+}
+
+#[derive(Clone)]
+enum Tile {
+    Obstruction,
+    DamagedTrace,
+    Trace([bool; 4]), // above,below,left,right
+}
+
+impl Tile {
+    fn from_char(c: char) -> Tile {
+        match c {
+            '#' => Tile::Obstruction,
+            '|' => Tile::Trace([true, true, false, false]),
+            '-' => Tile::Trace([false, false, true, true]),
+            'F' => Tile::Trace([false, true, false, true]),
+            '7' => Tile::Trace([false, true, true, false]),
+            'L' => Tile::Trace([true, false, false, true]),
+            'J' => Tile::Trace([true, false, true, false]),
+            _ => Tile::DamagedTrace,
+        }
+    }
+
+    fn is_wall(&self, d: Direction) -> bool {
+        match &self {
+            Tile::Obstruction => true,
+            Tile::DamagedTrace => false,
+            Tile::Trace(vs) => match d {
+                Direction::Above => !vs[0],
+                Direction::Below => !vs[1],
+                Direction::Left => !vs[2],
+                Direction::Right => !vs[3],
+            },
+        }
+    }
+
+    fn is_trace(&self, d: Direction) -> bool {
+        match &self {
+            Tile::Obstruction => false,
+            Tile::DamagedTrace => false,
+            Tile::Trace(vs) => match d {
+                Direction::Above => vs[0],
+                Direction::Below => vs[1],
+                Direction::Left => vs[2],
+                Direction::Right => vs[3],
+            },
+        }
+    }
+}
+
+impl From<&Tile> for char {
+    fn from(tile: &Tile) -> Self {
+        match tile {
+            Tile::Obstruction => '#',
+            Tile::DamagedTrace => '.',
+            Tile::Trace(ds) => {
+                if ds[0] && ds[1] {
+                    '|'
+                } else if ds[2] && ds[3] {
+                    '-'
+                } else if ds[1] && ds[3] {
+                    'F'
+                } else if ds[1] && ds[2] {
+                    '7'
+                } else if ds[0] && ds[3] {
+                    'L'
+                } else if ds[0] && ds[2] {
+                    'J'
+                } else {
+                    panic!("GG")
+                }
+            }
+        }
+    }
+}
+
 // 2^32 = (2^10)^3 * 4 ~= 10^9 * 4
 fn main() -> std::io::Result<()> {
     let board = read_board()?;
@@ -9,17 +90,17 @@ fn main() -> std::io::Result<()> {
     Ok(())
 }
 
-fn solve(mut board: Vec<Vec<char>>) -> u64 {
+fn solve(mut board: Vec<Vec<Tile>>) -> u64 {
     while deduce(&mut board) > 0 {}
     print_board(&board);
     estimate(&board)
 }
 
-fn estimate(board: &Vec<Vec<char>>) -> u64 {
+fn estimate(board: &Vec<Vec<Tile>>) -> u64 {
     let mut ans = 0;
-    for i in 0..board.len() {
-        for j in 0..board[i].len() {
-            let t = match board[i][j] {
+    for i in 0..board.len() - 2 {
+        for j in 0..board[i].len() - 2 {
+            let t = match char::from(&board[i + 1][j + 1]) {
                 '|' => 2,
                 '-' => 3,
                 'F' => 5,
@@ -34,89 +115,79 @@ fn estimate(board: &Vec<Vec<char>>) -> u64 {
     ans
 }
 
-fn deduce(board: &mut Vec<Vec<char>>) -> usize {
+fn deduce(board: &mut Vec<Vec<Tile>>) -> usize {
     let mut count = 0;
 
     for i in 0..board.len() {
         for j in 0..board[i].len() {
-            if board[i][j] != '.' {
+            if !matches!(board[i][j], Tile::DamagedTrace) {
                 continue;
             }
 
-            let is_walls = [
-                i == 0
-                    || board[i - 1][j] == 'L'
-                    || board[i - 1][j] == 'J'
-                    || board[i - 1][j] == '#'
-                    || board[i - 1][j] == '-', // above
-                i == board.len() - 1
-                    || board[i + 1][j] == 'F'
-                    || board[i + 1][j] == '7'
-                    || board[i + 1][j] == '#'
-                    || board[i + 1][j] == '-', // below
-                j == 0
-                    || board[i][j - 1] == '7'
-                    || board[i][j - 1] == 'J'
-                    || board[i][j - 1] == '#'
-                    || board[i][j - 1] == '|', // left
-                j == board[0].len() - 1
-                    || board[i][j + 1] == 'L'
-                    || board[i][j + 1] == 'F'
-                    || board[i][j + 1] == '#'
-                    || board[i][j + 1] == '|', // right
-            ];
-
-            let candidate: Option<char> = if is_walls[0] && is_walls[1] {
-                Some('-')
-            } else if is_walls[0] && is_walls[2] {
-                Some('F')
-            } else if is_walls[0] && is_walls[3] {
-                Some('7')
-            } else if is_walls[1] && is_walls[2] {
-                Some('L')
-            } else if is_walls[1] && is_walls[3] {
-                Some('J')
-            } else if is_walls[2] && is_walls[3] {
-                Some('|')
+            let tile: Tile = if board[i - 1][j].is_wall(Direction::Below)
+                && board[i + 1][j].is_wall(Direction::Above)
+            {
+                Tile::from_char('-')
+            } else if board[i - 1][j].is_wall(Direction::Below)
+                && board[i][j - 1].is_wall(Direction::Right)
+            {
+                Tile::from_char('F')
+            } else if board[i - 1][j].is_wall(Direction::Below)
+                && board[i][j + 1].is_wall(Direction::Left)
+            {
+                Tile::from_char('7')
+            } else if board[i + 1][j].is_wall(Direction::Above)
+                && board[i][j - 1].is_wall(Direction::Right)
+            {
+                Tile::from_char('L')
+            } else if board[i + 1][j].is_wall(Direction::Above)
+                && board[i][j + 1].is_wall(Direction::Left)
+            {
+                Tile::from_char('J')
+            } else if board[i][j - 1].is_wall(Direction::Right)
+                && board[i][j + 1].is_wall(Direction::Left)
+            {
+                Tile::from_char('|')
             } else {
-                None
+                Tile::DamagedTrace
             };
 
-            if let Some(c) = candidate {
-                board[i][j] = c;
+            if matches!(tile, Tile::Trace(_)) {
+                board[i][j] = tile;
                 count += 1;
                 continue;
             }
 
-            let is_traces = [
-                i > 0
-                    && (board[i - 1][j] == '7' || board[i - 1][j] == 'F' || board[i - 1][j] == '|'), // above
-                i < board.len() - 1
-                    && (board[i + 1][j] == 'L' || board[i + 1][j] == 'J' || board[i + 1][j] == '|'), // below
-                j > 0
-                    && (board[i][j - 1] == 'L' || board[i][j - 1] == 'F' || board[i][j - 1] == '-'), // left
-                j < board[0].len() - 1
-                    && (board[i][j + 1] == 'J' || board[i][j + 1] == '7' || board[i][j + 1] == '-'), // right
-            ];
-
-            let candidate: Option<char> = if is_traces[0] && is_traces[1] {
-                Some('|')
-            } else if is_traces[0] && is_traces[2] {
-                Some('J')
-            } else if is_traces[0] && is_traces[3] {
-                Some('L')
-            } else if is_traces[1] && is_traces[2] {
-                Some('7')
-            } else if is_traces[1] && is_traces[3] {
-                Some('F')
-            } else if is_traces[2] && is_traces[3] {
-                Some('-')
+            let tile: Tile = if board[i - 1][j].is_trace(Direction::Below)
+                && board[i + 1][j].is_trace(Direction::Above)
+            {
+                Tile::from_char('|')
+            } else if board[i - 1][j].is_trace(Direction::Below)
+                && board[i][j - 1].is_trace(Direction::Right)
+            {
+                Tile::from_char('J')
+            } else if board[i - 1][j].is_trace(Direction::Below)
+                && board[i][j + 1].is_trace(Direction::Left)
+            {
+                Tile::from_char('L')
+            } else if board[i + 1][j].is_trace(Direction::Above)
+                && board[i][j - 1].is_trace(Direction::Right)
+            {
+                Tile::from_char('7')
+            } else if board[i + 1][j].is_trace(Direction::Above)
+                && board[i][j + 1].is_trace(Direction::Left)
+            {
+                Tile::from_char('F')
+            } else if board[i][j - 1].is_trace(Direction::Right)
+                && board[i][j + 1].is_trace(Direction::Left)
+            {
+                Tile::from_char('-')
             } else {
-                None
+                Tile::DamagedTrace
             };
 
-            if let Some(c) = candidate {
-                board[i][j] = c;
+            if matches!(tile, Tile::Trace(_)) {
+                board[i][j] = tile;
                 count += 1;
             }
         }
@@ -125,20 +196,30 @@ fn deduce(board: &mut Vec<Vec<char>>) -> usize {
     count
 }
 
-fn read_board() -> std::io::Result<Vec<Vec<char>>> {
+fn read_board() -> std::io::Result<Vec<Vec<Tile>>> {
     let mut buf = String::new();
-    let mut board: Vec<Vec<char>> = vec![];
+    let mut board: Vec<Vec<Tile>> = vec![vec![]];
 
     while std::io::stdin().read_line(&mut buf)? > 0 {
-        board.push(buf.trim().chars().collect());
+        let mut row = vec![Tile::from_char('#')];
+        buf.trim()
+            .chars()
+            .for_each(|c| row.push(Tile::from_char(c)));
+        row.push(Tile::from_char('#'));
+
+        board.push(row);
         buf.clear();
     }
+
+    let board_width = board[1].len();
+    board[0] = vec![Tile::from_char('#'); board_width];
+    board.push(vec![Tile::from_char('#'); board_width]);
 
     Ok(board)
 }
 
-fn print_board(board: &Vec<Vec<char>>) {
+fn print_board(board: &Vec<Vec<Tile>>) {
     for row in board {
-        println!("{}", row.iter().collect::<String>());
+        println!("{}", row.iter().map(|t| char::from(t)).collect::<String>());
     }
 }
